@@ -12,11 +12,30 @@ function myeongbanCardHTML(p, gen) {
     const maxC = Math.max(...OHS.map(o => p.cnt[o]), 1);
     const bars = OHS.map(o => `<div class="oh-bar-row"><span class="lb">${o}</span><div class="oh-bar"><i style="width:${(p.cnt[o] / maxC * 100).toFixed(0)}%;background:${OH_COLOR[o]}"></i></div><span class="ct">${p.cnt[o]}</span></div>`).join("");
     const dayun = daYunHTML(p, gen);
+    // 전문가 고도화 — 일간 강약·공망·세운 시계열 그래프
+    const st = p.strength || { kind: "중화", ratio: 0.5, dueRyeok: false };
+    const gm = Array.isArray(p.gongmang) ? p.gongmang : [];
+    const series = yearToneSeries(p, new Date().getFullYear() - 2, 13);
+    const W2 = 320, mid = 44, amp = 26; // tone 범위는 −3~+3 (정재·정관 2 + 본기 1) → /3 스케일
+    const pts = series.map((s2, i) => { const x2 = 10 + i * (W2 - 20) / (series.length - 1); const y2 = mid - (Math.max(-3, Math.min(3, s2.tone)) / 3) * amp; return { x: x2, y: y2, s: s2 }; });
+    const line = pts.map(x2 => `${x2.x.toFixed(1)},${x2.y.toFixed(1)}`).join(" ");
+    const svg = `<svg viewBox="0 0 ${W2} 88" style="width:100%;height:auto">
+      <line x1="8" y1="${mid}" x2="${W2 - 8}" y2="${mid}" stroke="rgba(255,255,255,.15)" stroke-dasharray="3 3"/>
+      <polyline points="${line}" fill="none" stroke="#d4af37" stroke-width="1.6"/>
+      ${pts.map(x2 => `<circle cx="${x2.x.toFixed(1)}" cy="${x2.y.toFixed(1)}" r="2.4" fill="#f0d98c"/>
+        <text x="${x2.x.toFixed(1)}" y="${mid + 30}" font-size="7.5" fill="#9aa0b0" text-anchor="middle">${String(x2.s.y).slice(2)}</text>
+        <text x="${x2.x.toFixed(1)}" y="${x2.y.toFixed(1) - 6}" font-size="7" fill="#f0d98c" text-anchor="middle">${x2.s.gz}</text>`).join("")}
+    </svg>`;
     return `<div class="card"><div class="sec-t">${esc(p.name)} 명반 <small>${esc(p.profile.name)} · ${p.solarYmd} (음력 ${esc(p.lunarYmd)})</small></div>
       ${tbl}
-      <div style="margin:10px 0 4px;font-size:13px"><b class="today-ilju">일주 ${p.dmHanja}</b> · 일간 오행 <b style="color:${OH_COLOR[p.dmOh]}">${p.dmOh}</b> · 용신(근사) <b style="color:${OH_COLOR[p.yongsin]}">${p.yongsin}</b> · 별자리 ${p.zodiac.name}(${p.zodiac.el})</div>
+      <div style="margin:10px 0 4px;font-size:13px"><b class="today-ilju">일주 ${p.dmHanja}</b> · 일간 오행 <b style="color:${OH_COLOR[p.dmOh]}">${p.dmOh}</b> · 용신 <b style="color:${OH_COLOR[p.yongsin]}">${p.yongsin}</b> · 별자리 ${p.zodiac.name}(${p.zodiac.el})</div>
+      <table class="mini-tbl" style="margin-bottom:4px">
+        <tr><td>일간 강약</td><td><b style="color:var(--gold2)">${st.kind}</b> — 돕는 기운 ${st.help} : 누르는 기운 ${st.drain}${st.dueRyeok ? " · 월지 득령(제일 강한 자리를 차지)" : ""} <small>(신강=추진·자주, 신약=수렴·유연)</small></td></tr>
+        <tr><td>공망(空亡)</td><td>${gm.length ? gm.map(g => JI_K[g] + JI[g]).join("·") + " — 이 두 지지의 기운이 빈 자리" : "?"}</td></tr>
+      </table>
       <div class="sec-t" style="margin-top:14px">오행 분포</div>${bars}
-      <div class="sec-t" style="margin-top:14px">대운 <small>(10년 주기 — 현재 위치)</small></div>${dayun}</div>`;
+      <div class="sec-t" style="margin-top:14px">대운 <small>(10년 주기 — 현재 위치)</small></div>${dayun}
+      <div class="sec-t" style="margin-top:14px">세운 흐름 — 연도별 기운 <small>(위가 좋은 해 · 아래는 조심한 해)</small></div>${svg}</div>`;
 }
 
 function renderMyeongban(targetId) {

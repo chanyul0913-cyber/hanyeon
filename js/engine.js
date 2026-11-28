@@ -105,13 +105,31 @@ function calcPerson(p) {
   // 오행 분포 (시주 모름이면 6글자)
   const cnt = Object.fromEntries(OHS.map(o => [o, 0]));
   pillars.forEach(x => { if (x) { cnt[GAN_OH[x.gan]]++; cnt[JI_OH[x.ji]]++; } });
-  // 용신 근사: 가장 부족한 오행 (동률이면 일간을 生하는 오행 우선)
+  const dm = pillars[2], dmOh = GAN_OH[dm.gan];
+  const gongmang = [...String(ec.getDayXunKong() || "")].map(ch => JI.indexOf(ch)).filter(x => x >= 0); // 일주 공망 지지 2개
+  // 일간 강약 — 돕는 기운(비겁·인성) vs 누르는 기운(재성·식상·관성)을
+  // 천간 1 · 월간 1.5 · 지지 본기 1(월지 본기 2) 가중으로 합산해 판정(전문 만세력 방식의 근사)
+  const HELP_SS = ["비견", "겁재", "정인", "편인"], DRAIN_SS = ["정재", "편재", "식신", "상관", "정관", "편관"];
+  let help = 0, drain = 0;
+  pillars.filter(Boolean).forEach(x => {
+    const wGan = x.name === "월주" ? 1.5 : 1, wJi = x.name === "월주" ? 2 : 1;
+    const sg2 = x.name === "일주" ? "비견" : shiShen(dm.gan, x.gan);
+    const bg2 = shiShen(dm.gan, JI_MAIN[x.ji]);
+    if (HELP_SS.includes(sg2)) help += wGan; else if (DRAIN_SS.includes(sg2)) drain += wGan;
+    if (HELP_SS.includes(bg2)) help += wJi; else if (DRAIN_SS.includes(bg2)) drain += wJi;
+  });
+  const ratio = help + drain ? Math.round((help / (help + drain)) * 100) / 100 : 0.5;
+  const dueRyeok = HELP_SS.includes(GAN_OH[JI_MAIN[pillars[1].ji]]); // 월지 본기가 비겁·인성 = 득령
+  const strength = { kind: ratio >= 0.58 ? "신강" : ratio <= 0.42 ? "신약" : "중화", ratio, help: Math.round(help * 10) / 10, drain: Math.round(drain * 10) / 10, dueRyeok };
+  // 용신 정밀화 — 신약이면 돕는 오행(비겁·인성) 중 부족한 것, 신강이면 누르는 오행(재성·식상·관성) 중 부족한 것, 중화면 기존 근사
   const mn = Math.min(...Object.values(cnt));
   const lows = OHS.filter(o => cnt[o] === mn);
-  const yongsin = lows.length === 1 ? lows[0] : (lows.includes(ohGenMe(GAN_OH[pillars[2].gan])) ? ohGenMe(GAN_OH[pillars[2].gan]) : lows[0]);
-  const dm = pillars[2];
+  const baseYs = lows.length === 1 ? lows[0] : (lows.includes(ohGenMe(dmOh)) ? ohGenMe(dmOh) : lows[0]);
+  const helpersOh = [dmOh, ohGenMe(dmOh)], drainersOh = [OH_KEUK[dmOh], OH_GEN[dmOh], ohKeukMe(dmOh)];
+  const yongsin = strength.kind === "신약" ? helpersOh.slice().sort((a, b) => cnt[a] - cnt[b])[0]
+    : strength.kind === "신강" ? drainersOh.slice().sort((a, b) => cnt[a] - cnt[b])[0] : baseYs;
   return {
-    name: p.name, profile: p, pillars, cnt, yongsin, known,
+    name: p.name, profile: p, pillars, cnt, yongsin, known, strength, gongmang,
     dmGan: dm.gan, dmJi: dm.ji, dmOh: GAN_OH[dm.gan], dmHanja: dm.hanja,
     ilju: GAN_K[dm.gan] + JI_K[dm.ji] + " (" + dm.hanja + ")",
     jaeOh: OH_KEUK[GAN_OH[dm.gan]],       // 남자 기준 여자=재성
@@ -360,6 +378,17 @@ function reunionScore(p1, p2, date) {
   if (r.flags.danger) { s -= 10; why.push({ t: "최고 위험일(⚡)", x: "만나면 감정이 크게 부딪히는 날 — 절대 피할 것" }); }
   else if (r.flags.tension) s -= 4;
   return { date: ymdOf(date), score: s, why };
+}
+
+// 세운 시계열 — 연도별 세운(년간·년지 본기) 십신 톤 점수(−2~+2 합산). 명반 흐름 그래프용
+function yearToneSeries(p, startY, count) {
+  const out = [];
+  for (let i = 0; i < count; i++) {
+    const Y = startY + i, yg = getYearGZ(Y);
+    const tone = (SS_TONE[shiShen(p.dmGan, yg.gan)] || 0) + (SS_TONE[shiShen(p.dmGan, JI_MAIN[yg.ji])] || 0) / 2;
+    out.push({ y: Y, gz: yg.hanja, tone: Math.round(tone * 10) / 10 });
+  }
+  return out;
 }
 
 // 이별 분석 종합 — 고정 인연 점수 + 헤어진 뒤 기운 추이 + 앞 90일 재회 신호를 합쳐 3단계 판정
