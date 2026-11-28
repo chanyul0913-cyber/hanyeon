@@ -12,7 +12,7 @@
 |---|---|---|
 | `js/vendor/lunar.js` | lunar-javascript 1.7.7(6tail, MIT) — 사주·만세력·대운 계산 라이브러리 | 예 |
 | `js/vendor/astronomy.js` | astronomy-engine(MIT) — 서양 점성술 행성 위치 | 예 |
-| `js/engine.js` | 사주 계산·십신·지지 관계·12운성·신살·궁합 스코어·합궁 엔진 + 개인 일운(`personDay`)·세운(`getYearGZ`)·공용 유틸(`josa`·`randN`) (UI 없음) | |
+| `js/engine.js` | 사주 계산·십신·지지 관계·12운성·신살·궁합 스코어·합궁 엔진 + 개인 일운(`personDay`)·**일간 강약·공망**(`strength`·`gongmang` — calcPerson에 포함)·세운(`getYearGZ`·`yearToneSeries`)·공용 유틸(`josa`·`randN`) (UI 없음) | |
 | `js/app.js` | 입력 폼·탭·localStorage·공유 링크 | |
 | `js/chart.js` | 명반 탭 렌더링 (사주 8자·오행·십신·대운). 카드 빌더 `myeongbanCardHTML(p, gen)`은 이별·재회 상담에서도 재사용 | |
 | `js/couple.js` | 궁합 분석 탭 (일주×일주 고정 궁합 + 별자리) | |
