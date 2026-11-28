@@ -40,6 +40,32 @@ function loadProfiles() {
 }
 function saveProfiles(p) { localStorage.setItem(LS_PROFILES, JSON.stringify(p)); }
 
+// 다중 프로필 — 여러 커플의 생년월일 쌍을 저장해 전환한다 (오리진 공유 규칙상 hanyeon_ 접두사 키만 사용)
+const LS_SAVED = "hanyeon_saved";
+function loadSavedList() { try { const o = JSON.parse(localStorage.getItem(LS_SAVED) || "null"); return o && Array.isArray(o.list) ? o.list : []; } catch { return []; } }
+function saveSavedList(list) { try { localStorage.setItem(LS_SAVED, JSON.stringify({ list: list.slice(0, 8) })); } catch {} }
+function saveCurrentProfile() {
+  if (!ST.profiles) return;
+  const list = loadSavedList(), label = (ST.p1.name || "남자") + "·" + (ST.p2.name || "여자");
+  const i = list.findIndex(x => x.label === label);
+  const item = { id: i >= 0 ? list[i].id : "p" + Date.now().toString(36), label, prof1: ST.profiles[0], prof2: ST.profiles[1] };
+  if (i >= 0) list[i] = item; else list.unshift(item);
+  saveSavedList(list); renderSavedChips();
+}
+function loadSavedProfile(id) {
+  const item = loadSavedList().find(x => x.id === id); if (!item) return;
+  ST.profiles = [item.prof1, item.prof2]; saveProfiles(ST.profiles);
+  try { ST.p1 = calcPerson(ST.profiles[0]); ST.p2 = calcPerson(ST.profiles[1]); $("modalSettings").hidden = true; renderAll(); }
+  catch (e) { $("setMsg").textContent = "프로필 계산 실패: " + (e && e.message); }
+}
+function delSavedProfile(id) { if (!confirm("저장된 이 커플을 목록에서 지울까요?")) return; saveSavedList(loadSavedList().filter(x => x.id !== id)); renderSavedChips(); }
+function renderSavedChips() {
+  const el = $("savedList"); if (!el) return;
+  const list = loadSavedList();
+  const add = ST.profiles ? `<button onclick="saveCurrentProfile()" style="font-size:12px;padding:3px 8px">➕ 지금 커플 저장</button>` : "";
+  el.innerHTML = add + (list.length ? list.map(x => `<span style="display:inline-flex;gap:2px;align-items:center"><button onclick="loadSavedProfile('${x.id}')" title="불러오기" style="font-size:12px;padding:3px 8px">📂 ${esc(x.label)}</button><button onclick="delSavedProfile('${x.id}')" title="삭제" style="font-size:12px;padding:3px 6px">✕</button></span>`).join("") : '<span style="color:var(--sub);font-size:12.5px">저장된 프로필 없음 — 저장하면 여러 커플을 전환해 볼 수 있습니다</span>');
+}
+
 function buildProfile(f) { // 폼 → profile 객체
   const nohour = f.nohour.checked;
   const h = nohour ? "" : f.h.value;
@@ -71,6 +97,7 @@ function saveFromForms() {
   catch { const m = "브라우저 저장에 실패했습니다(비공개 모드·저장 공간 부족 추정). 오늘 화면은 동작하지만, 다음 접속 때 설정을 다시 입력해야 합니다."; $("setMsg").textContent = m; alert(m); }
   ST.p1 = p1; ST.p2 = p2;
   $("modalSettings").hidden = true;
+  saveCurrentProfile(); // 저장된 프로필 목록에 자동 등록 (전환·공유용)
   renderAll();
 }
 
@@ -142,7 +169,7 @@ function renderAll(only) {
   }
 }
 
-function openSettings() { fillForms(); $("setMsg").textContent = ""; $("modalSettings").hidden = false; }
+function openSettings() { fillForms(); renderSavedChips(); $("setMsg").textContent = ""; $("modalSettings").hidden = false; }
 
 // ---------- 오늘(홈) 탭 ----------
 function renderHome() {

@@ -40,6 +40,29 @@ function myeongbanCardHTML(p, gen) {
 
 function renderMyeongban(targetId) {
   $(targetId || "myeongbanCards").innerHTML = myeongbanCardHTML(ST.p1, 1) + myeongbanCardHTML(ST.p2, 0); // 남자(1)·여자(0) — 양남음녀 대운 방향
+  const cmp = $("myeongbanCompare");
+  if (cmp) cmp.innerHTML = coupleSeriesHTML();
+}
+
+// 세운 비교 — 두 사람의 연도별 기운을 한 그래프에 겹쳐 보고, 함께 기운이 좋은 해를 짚는다
+function coupleSeriesHTML() {
+  const Y0 = new Date().getFullYear() - 2, N = 13;
+  const a = yearToneSeries(ST.p1, Y0, N), b = yearToneSeries(ST.p2, Y0, N);
+  const W2 = 340, mid = 46, amp = 26;
+  const pt = (s2, i) => { const x2 = 10 + i * (W2 - 20) / (N - 1); const y2 = mid - (Math.max(-3, Math.min(3, s2.tone)) / 3) * amp; return { x: x2, y: y2 }; };
+  const line = s => s.map((s2, i) => { const q = pt(s2, i); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(" ");
+  const lineA = line(a), lineB = line(b);
+  const both = a.map((s2, i) => ({ y: s2.y, gz: s2.gz, t1: s2.tone, t2: b[i].tone })).filter(x => x.y >= Y0 + 2 && Math.min(x.t1, x.t2) >= 1.5); // 지난 2년은 그래프에만, 목록은 올해부터
+  return `<div class="card"><div class="sec-t">세운 비교 — 두 사람 ${Y0}~${Y0 + N - 1} <small>(위가 좋은 해)</small></div>
+    <svg viewBox="0 0 ${W2} 96" style="width:100%;height:auto">
+      <line x1="8" y1="${mid}" x2="${W2 - 8}" y2="${mid}" stroke="rgba(255,255,255,.15)" stroke-dasharray="3 3"/>
+      <polyline points="${lineB}" fill="none" stroke="#5d9fd6" stroke-width="1.5" opacity=".85"/>
+      <polyline points="${lineA}" fill="none" stroke="#d4af37" stroke-width="1.6"/>
+      ${a.map((s2, i) => { const pA = pt(s2, i), pB = pt(b[i], i); return `<circle cx="${pA.x.toFixed(1)}" cy="${pA.y.toFixed(1)}" r="2.4" fill="#f0d98c"/><circle cx="${pB.x.toFixed(1)}" cy="${pB.y.toFixed(1)}" r="2.4" fill="#5d9fd6"/><text x="${pA.x.toFixed(1)}" y="${mid + 34}" font-size="7.5" fill="#9aa0b0" text-anchor="middle">${String(s2.y).slice(2)}</text>`; }).join("")}
+    </svg>
+    <div class="legend" style="margin-top:6px"><span style="color:var(--gold2)">— 남자(${esc(ST.p1.name)})</span><span style="color:#5d9fd6;margin-left:10px">— 여자(${esc(ST.p2.name)})</span></div>
+    <div class="reason"><b>🌸 함께 기운이 좋은 해</b> — ${both.length ? both.map(x => `${x.y}년 ${x.gz}`).join(" · ") : "올해부터 두 라인이 함께 오르는 해는 없습니다"} <div class="rx">두 라인이 함께 오르는 해에는 만남·약속·큰 결정이 두 사람 모두에게 유리합니다.</div></div>
+    <div style="font-size:12px;color:var(--sub)">세운 톤 = 그 해 천간·지지 십신의 길흉 가중치(−3~+3). 개인 사주 대비 값이며, 두 사람의 기준이 다를 수 있습니다.</div></div>`;
 }
 
 function daYunHTML(p, gen) {

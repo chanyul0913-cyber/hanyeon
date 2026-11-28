@@ -53,6 +53,7 @@
     <section id="tab-myeongban" class="tab" hidden>
       <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button onclick="window.print()" title="인쇄 대화상자에서 PDF로 저장할 수 있습니다">🖨 명반 인쇄 / PDF</button></div>
       <div class="grid2" id="myeongbanCards"></div>
+      <div id="myeongbanCompare"></div>
     </section>
 
     <!-- 궁합 분석 -->
@@ -123,6 +124,7 @@
 <div id="modalSettings" class="modal" hidden>
   <div class="modal-card">
     <div class="modal-hd"><b>두 사람의 생년월일 설정</b><button class="modal-x" data-close>✕</button></div>
+    <div class="chips" id="savedList" style="margin-bottom:10px"></div>
     <p class="modal-note">기준: 왼쪽은 남자, 오른쪽은 여자 — 남·여 커플 구조(남자의 재성=여자 운, 여자의 관성=남자 운)로 해석합니다. 누가 입력하든 남자는 남자 칸, 여자는 여자 칸에 넣으세요. 입력 정보는 이 브라우저에만 저장됩니다.</p>
     <div class="grid2">
       <form id="form1" class="person-form" onsubmit="return false">
@@ -159,8 +161,8 @@
 <script src="js/vendor/lunar.js"></script>
 <script src="js/vendor/astronomy.js"></script>
 <script src="js/engine.js?v=39"></script>
-<script src="js/app.js?v=40"></script>
-<script src="js/chart.js?v=22"></script>
+<script src="js/app.js?v=41"></script>
+<script src="js/chart.js?v=23"></script>
 <script src="js/couple.js?v=22"></script>
 <script src="js/daily.js?v=35"></script>
 <script src="js/western.js?v=39"></script>
@@ -168,7 +170,7 @@
 <script src="js/tojeong.js?v=35"></script>
 <script src="js/tarot.js?v=36"></script>
 <script src="js/shinjeom.js?v=33"></script>
-<script src="js/consult.js?v=25"></script>
+<script src="js/consult.js?v=26"></script>
 <script src="js/selftest.js?v=40"></script>
 </body>
 </html>
