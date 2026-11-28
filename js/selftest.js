@@ -1,7 +1,7 @@
 "use strict";
 // 합연 — 엔진 자가 점검. 콘솔에서 `await selfTest()` 실행 → ok:true(빈 problems)여야 함.
 async function selfTest() {
-  const P = [], ok = x => { if (!x) P.push(x); };
+  const P = [], ok = x => { if (!x) { const e = new Error(); P.push("무표기 실패 @ " + String((e.stack || "").split("\n")[2] || "").trim().slice(0, 70)); } }; // bare 실패도 라인 표시 } }; // bare 실패도 라인 표시 } }; // bare 실패도 라인 표시
   const eq = (a, b, tag) => { if (a !== b) P.push(`${tag}: ${a} ≠ ${b}`); };
 
   // 0) 라이브러리
@@ -148,6 +148,12 @@ async function selfTest() {
   ok(ba.days.length === 90 && ba.top.length <= 5);
   const ba2 = breakupAnalysis(p1, p2, 20261031); // 10월 말 시작 — 11월 넘김 순회 확인
   ok(ba2.daysSince >= ba.daysSince); // 같은 오늘 기준, 더 이른 이별 날짜면 경과 일수가 크거나 같아야 함
+
+  // 15) 일간 강약·공망·세운 시계열 — 전문가 고도화
+  ok(p1.strength && ["신강", "중화", "신약"].includes(p1.strength.kind) && p1.strength.ratio > 0 && p1.strength.ratio < 1 && typeof p1.strength.dueRyeok === "boolean");
+  ok(Array.isArray(p1.gongmang) && p1.gongmang.length === 2 && p1.gongmang.every(x => x >= 0 && x < 12));
+  const ys2 = yearToneSeries(p1, 2026, 13);
+  ok(ys2.length === 13 && ys2.every(x2 => x2.tone >= -3 && x2.tone <= 3) && ys2[0].y === 2026 && ys2[12].y === 2038);
 
   // 분포 요약(참고용)
   const dist = { peak: 0, good: 0, normal: 0, care: 0, bad: 0 };

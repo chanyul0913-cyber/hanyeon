@@ -172,3 +172,17 @@ main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 8px; }
 .menu-row .mt b { font-size: 14.5px; }
 .menu-row .mt small { display: block; color: var(--sub); font-size: 12px; }
 .menu-row .chev { color: var(--sub); font-size: 12px; }
+
+/* ---------- 인쇄 / PDF (명반 탭 🖨 버튼) ---------- */
+@media print {
+  body { background: #fff !important; color: #111 !important; }
+  .hd, .tabbar, .ft, .hd-btns, .chips, .daily-head, #dailyFilters, button, .render-err { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .card { background: #fff !important; border: 1px solid #bbb !important; color: #111 !important; break-inside: avoid; box-shadow: none !important; }
+  .sec-t, .today-ilju, .han, .score-big, .brand b, .brand-mark { color: #111 !important; }
+  .sec-t { color: #333 !important; }
+  .rx, small, .today-date { color: #555 !important; }
+  .oh-tag, .badge { border-color: #999 !important; color: #222 !important; background: #eee !important; }
+  .mini-tbl td, .mini-tbl td:first-child { color: #222 !important; background: #fafafa !important; border-color: #ccc !important; }
+  .gauge circle, .gauge polyline, .gauge line { color: #666; }
+}

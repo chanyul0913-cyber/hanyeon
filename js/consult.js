@@ -117,6 +117,7 @@ function buildConsult(key, p, isMale, t, pd) {
     if (pd.inflow === -1) rows.push({ t: "긴장 유입(관살)", s: -4, x: `그날의 ${pd.dayGZ.oh} 기운이 내 일간을 극 — 부담을 느끼기 쉬운 날` });
     pd.ss.forEach(x => rows.push({ t: x.name, s: x.name === "도화살" ? 4 : 3, x: x.desc }));
     if (pd.dayGZ.oh === p.yongsin) rows.push({ t: "용신일", s: 6, x: `가장 부족한 ${p.yongsin} 오행이 들어오는 날 — 균형이 맞아간다` });
+    if (p.strength) rows.push({ t: `일간 강약 — ${p.strength.kind}`, s: 0, x: p.strength.kind === "신강" ? "자주적·추진력이 강한 사주 — 기운이 차오르는 날에 힘이 센다" : p.strength.kind === "신약" ? "유연하고 받아들이는 힘이 강한 사주 — 돕는 기운이 들어오는 날 잘 풀린다" : "균형 잡힌 사주 — 흐름을 따르면 무난하다" });
     rows.push(...gradeRow(pd));
     return wrap(title, pd, rows, advice);
   }
