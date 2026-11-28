@@ -8,7 +8,7 @@
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
 - 최신 커밋: `git log -1` 참고 — 연애운세 남녀 결과가 같던 문제(나·상대 관점 추가)
-- 캐시 버전: sw CACHE `hanyeon-v59` / index `?v` — engine 38 · app 40 · couple 22 · daily 35 · western 39 · tarot 36 · consult 24 · selftest 39 · style 9
+- 캐시 버전: sw CACHE `hanyeon-v60` / index `?v` — engine 39 · app 40 · chart 22 · couple 21 · daily 35 · western 39 · consult 25 · luck 22 · tojeong 35 · tarot 36 · shinjeom 33 · selftest 40 · style 9
 
 ## 현재 위치
 
