@@ -13,8 +13,8 @@
 | `js/vendor/lunar.js` | lunar-javascript 1.7.7(6tail, MIT) — 사주·만세력·대운 계산 라이브러리 | 예 |
 | `js/vendor/astronomy.js` | astronomy-engine(MIT) — 서양 점성술 행성 위치 | 예 |
 | `js/engine.js` | 사주 계산·십신·지지 관계·12운성·신살·궁합 스코어·합궁 엔진 + 개인 일운(`personDay`)·**일간 강약·공망**(`strength`·`gongmang` — calcPerson에 포함)·세운(`getYearGZ`·`yearToneSeries`)·공용 유틸(`josa`·`randN`) (UI 없음) | |
-| `js/app.js` | 입력 폼·탭·localStorage·공유 링크 | |
-| `js/chart.js` | 명반 탭 렌더링 (사주 8자·오행·십신·대운). 카드 빌더 `myeongbanCardHTML(p, gen)`은 이별·재회 상담에서도 재사용 | |
+| `js/app.js` | 입력 폼·탭·localStorage·공유 링크 + **다중 프로필**(설정 창 상단 목록 — `hanyeon_saved`에 커플 최대 8쌍 저장·불러오기·삭제, 저장할 때 자동 등록·"➕ 지금 커플 저장") | |
+| `js/chart.js` | 명반 탭 렌더링 (사주 8자·오행·십신·대운). 카드 빌더 `myeongbanCardHTML(p, gen)`은 이별·재회 상담에서도 재사용. 아래에 **두 사람 세운 비교 그래프**(`coupleSeriesHTML` — yearToneSeries 13년 겹쳐 보기 + 올해부터 함께 좋은 해) | |
 | `js/couple.js` | 궁합 분석 탭 (일주×일주 고정 궁합 + 별자리) | |
 | `js/daily.js` | 일별 궁합 탭 (월 캘린더·피크·합궁·일 상세 모달) | |
 | `js/western.js` | 서양 점성술: synastry + 트랜짓 일별 궁합(`dailyWestSync`) + 합궁·로또 판정(`lottoOf`·`westMoney`) + **투자 트랜짓**(`investSync` — 금성·목성·토성·명왕성), planetPositions 공용화·캐시. astronomy-engine 있을 때만 | |
@@ -22,7 +22,7 @@
 | `js/tojeong.js` | 토정비결 탭 (144괘 원문·풀이 데이터, 괘 계산은 engine.js `tojeong`) | |
 | `js/tarot.js` | 타로 탭 (메이저 아르카나 22장, 그녀의 마음 3장 뽑기) | |
 | `js/shinjeom.js` | 신점 탭 (오방기 뽑기 — 전체운 2깃발 + 월별 12깃발, 월운에 따라 가중) | |
-| `js/consult.js` | 운세 상담 탭 (사람·날짜 선택 → 종합·심리·애정·연애·타로·재물·**주식**·건강·직업·주간·년간 11메뉴 아코디언 — engine.js `personDay` 등으로 계산, 날짜 clamp 1900~2100). 타로(타로운세 3장·이별 5장)는 tarot.js `drawTarotCards`(randN 난수)로 메뉴 열기·다시 뽑기·조건 변경 때마다 새로 섞고, 같은 조건의 다시 그리기에는 패 유지(`tarotSpread`). 연애운세는 공통 속궁합(dailySync) + 고른 사람(나)·상대 각자의 personDay(이성 기운일·일지 합충·도화)를 함께 보여 남녀 결과가 달라야 한다 | |
+| `js/consult.js` | 운세 상담 탭 (사람·날짜 선택 → 종합·심리·애정·연애·타로·재물·**주식**·건강·직업·주간·년간 11메뉴 아코디언 — engine.js `personDay` 등으로 계산, 날짜 clamp 1900~2100). 타로(타로운세 3장·이별 5장)는 tarot.js `drawTarotCards`(randN 난수)로 메뉴 열기·다시 뽑기·조건 변경 때마다 새로 섞고, 같은 조건의 다시 그리기에는 패 유지(`tarotSpread`). 종합에는 **십신 조합 해석**(천간·지지 십신 범주 15쌍 `COMBO` — 키는 ORDER 정렬 순서와 같아야 맞음), 년 운세는 **연간 리포트**(강약×세운·내년 비교·일지 충 달·12개월 표). 연애운세는 공통 속궁합(dailySync) + 고른 사람(나)·상대 각자의 personDay(이성 기운일·일지 합충·도화)를 함께 보여 남녀 결과가 달라야 한다 | |
 | `js/selftest.js` | 자가 점검 (`await selfTest()` 콘솔) | |
 | `tests/property-check.js` | 계산 불변식 전수 검증(Node 전용) — 지장간 본기·신살 표 완전성·60갑자 3년 연속·12운성 유니크·생극 일관·결정론·스캔 일치. `node tests/property-check.js` | |
 | `tests/global-names.js` | 전역 이름 충돌 검사(Node 전용) — 두 js 파일이 같은 최상위 function/const 이름을 정의하면 실패. `node tests/global-names.js` | |

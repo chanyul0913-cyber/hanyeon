@@ -112,6 +112,11 @@ function buildConsult(key, p, isMale, t, pd) {
     title = "종합 — 오늘 하루의 전반적인 운세";
     rows.push({ t: `${pd.dayGZ.hanja}일 · 내 일간에 ${pd.sg} / 지지에 ${pd.bg}`, s: SS_TONE[pd.sg] + Math.round(SS_TONE[pd.bg] / 2), x: SS_DAY[pd.sg][1] });
     if (REL_DAY[pd.rel]) rows.push({ t: "일지 관계", s: pd.rel === "육합" || pd.rel === "삼합" ? 5 : -4, x: REL_DAY[pd.rel] });
+    const catOf = ss => ({ 비견: "비겁", 겁재: "비겁", 정인: "인성", 편인: "인성", 식신: "식상", 상관: "식상", 정재: "재성", 편재: "재성", 정관: "관성", 편관: "관성" })[ss];
+    const ORDER = ["인성", "식상", "재성", "관성", "비겁"];
+    const ck = [catOf(pd.sg), catOf(pd.bg)].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).join("+");
+    const COMBO = { "인성+식상": "배운 것을 표현으로 꺼내기 좋은 흐름 — 글·발표·상담·창작에 유리", "식상+재성": "표현이 돈으로 이어지는 생재(生財) 흐름 — 제안·영업·판매에 유리", "재성+관성": "돈과 책임이 함께 오는 흐름 — 일 처리·계약·실적에 집중", "인성+관성": "문서·인정과 규율이 맞물린 흐름 — 승진·계약·시험에 유리", "인성+비겁": "자신감과 뒷받침이 함께 — 동료·지인과 함께 움직이기 좋음", "식상+비겁": "실력을 내보이는 날 — 팀 활동·발표에서 두각", "재성+비겁": "경쟁 속에 기회 — 비교되는 자리에서 실력 발휘", "관성+비겁": "규율과 자유가 부딪히는 흐름 — 윗사람 앞에서는 절제", "인성+재성": "공부와 현실이 얽히는 흐름 — 문서·돈 관련 결정은 신중히", "식상+관성": "표현과 규율이 부딪히는 흐름 — 말을 다듬고 절차대로", "인성+인성": "생각이 깊어지는 하루 — 기록하고 정리하면 좋다", "식상+식상": "말과 표현이 많아지는 하루 — 즐기되 구설은 조심", "재성+재성": "돈 일이 겹치는 하루 — 계산·정산에 집중", "관성+관성": "책임이 겹치는 하루 — 무리한 확장은 금물", "비겁+비겁": "내 기운이 강한 하루 — 주도권은 내게" };
+    if (COMBO[ck]) rows.push({ t: `십신 조합 — ${pd.sg}+${pd.bg}`, s: 0, x: COMBO[ck] });
     rows.push({ t: `12운성 — ${pd.ws}`, s: 0, x: WS_DAY[pd.ws] });
     if (pd.inflow === 1) rows.push({ t: "기운 유입(인성)", s: 4, x: `그날의 ${pd.dayGZ.oh} 기운이 내 일간을 生 — 채워지고 보호받는 날` });
     if (pd.inflow === -1) rows.push({ t: "긴장 유입(관살)", s: -4, x: `그날의 ${pd.dayGZ.oh} 기운이 내 일간을 극 — 부담을 느끼기 쉬운 날` });
@@ -445,7 +450,21 @@ function buildConsult(key, p, isMale, t, pd) {
     const bestW = Math.max(...months.map(x2 => x2.wealth)), bestL = Math.max(...months.map(x2 => x2.love));
     rows.push({ t: "재물운 좋은 달", s: 0, x: `${months.filter(x2 => x2.wealth === bestW).map(x2 => x2.m + "월").join("·")} (★${bestW})` });
     rows.push({ t: "애정운 좋은 달", s: 0, x: `${months.filter(x2 => x2.love === bestL).map(x2 => x2.m + "월").join("·")} (★${bestL})` });
-    return wrap(title, pd, rows, `올해는 '${toneWord(ySs)}'의 기운이 큰 물결입니다. 좋은 달에 중요한 일을 배치하고, ${yRel === "충" ? "년지 충의 해라 변동을 계획적으로 받아들이세요." : "흐름이 꺾이는 달(일지 충월)만 피하면 무난합니다."}`);
+    // 연간 리포트 — 강약과 세운의 궁합, 내년 비교, 12개월 표
+    if (p.strength) {
+      const cat = { 비견: "help", 겁재: "help", 정인: "help", 편인: "help" }[ySs] || "drain";
+      const fit = p.strength.kind === "중화" ? 0 : (p.strength.kind === "신강") === (cat === "drain") ? 3 : -2;
+      rows.push({ t: `강약과 세운 — ${p.strength.kind} × ${ySs}`, s: fit, x: fit > 0 ? (p.strength.kind === "신강" ? "힘이 넘치는 사주에 쓸 곳(재성·식상·관성)이 오는 해 — 벌이고 성과를 내기 좋다" : "기운이 약한 사주에 돕는 힘(인성·비겁)이 오는 해 — 사람과 배움에 기대면 커진다") : fit < 0 ? (p.strength.kind === "신강" ? "이미 강한 기운이 더 쌓이는 해 — 고집·충돌을 조심하고 베푸는 쪽으로" : "약한 기운을 쓰게 만드는 해 — 무리한 확장보다 체력·건강 관리 먼저") : "균형 잡힌 사주라 세운의 영향이 크게 치우치지 않는다" });
+    }
+    const [ty, ny] = yearToneSeries(p, Y, 2);
+    rows.push({ t: `내년 ${ny.y}년 ${ny.gz} 흐름`, s: Math.round((ny.tone - ty.tone) * 2), x: ny.tone > ty.tone ? "올해보다 기운이 오르는 해 — 올해는 준비, 내년에 펼치기" : ny.tone < ty.tone ? "올해보다 기운이 꺾이는 해 — 큰 일은 올해 안에 마무리" : "올해와 비슷한 흐름이 이어진다" });
+    const warnM = months.filter(x2 => x2.lTags.includes("일지 충")).map(x2 => x2.m + "월");
+    if (warnM.length) rows.push({ t: "조심할 달(일지 충)", s: -2, x: `${warnM.join("·")} — 생활·관계가 흔들리기 쉬운 달, 큰 결정은 피하기` });
+    const star = n => "★".repeat(n) + "☆".repeat(5 - n);
+    const table = `<div class="card"><div class="sec-t">${Y}년 월별 리포트 <small>(절기 기준 월운 · 재물·애정 ★5)</small></div>
+      <table class="mini-tbl" style="width:100%;font-size:12.5px"><tr><td><b>월</b></td><td><b>월주·십신</b></td><td><b>재물</b></td><td><b>애정</b></td><td><b>표시</b></td></tr>
+      ${months.map(x2 => `<tr><td>${x2.m}월</td><td>${x2.gz.hanja} · ${x2.sg}</td><td style="color:var(--gold2)">${star(x2.wealth)}</td><td style="color:#e88aa6">${star(x2.love)}</td><td style="color:var(--sub)">${esc([...new Set([...x2.wTags, ...x2.lTags])].join(" · "))}</td></tr>`).join("")}</table></div>`;
+    return wrap(title, pd, rows, `올해는 '${toneWord(ySs)}'의 기운이 큰 물결입니다. 좋은 달에 중요한 일을 배치하고, ${yRel === "충" ? "년지 충의 해라 변동을 계획적으로 받아들이세요." : "흐름이 꺾이는 달(일지 충월)만 피하면 무난합니다."}`) + table;
   }
   return "";
 }

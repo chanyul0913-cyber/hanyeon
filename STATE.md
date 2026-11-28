@@ -3,12 +3,12 @@
 > 이 문서는 "지금 프로젝트가 어디에 있는지"를 담는 살아있는 문서다. **세션을 마칠 때마다 최신으로 갱신**한다.
 > 규칙·파일 구조는 `AGENTS.md`, 세션별 작업 이력은 `작업기록.md`를 본다.
 
-최종 갱신: 2026-11-27 (Claude Code)
+최종 갱신: 2026-11-29 (Claude Code)
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 연애운세 남녀 결과가 같던 문제(나·상대 관점 추가)
-- 캐시 버전: sw CACHE `hanyeon-v60` / index `?v` — engine 39 · app 40 · chart 22 · couple 21 · daily 35 · western 39 · consult 25 · luck 22 · tojeong 35 · tarot 36 · shinjeom 33 · selftest 40 · style 9
+- 최신 커밋: `git log -1` 참고 — 전문가 고도화 2단계(다중 프로필·세운 비교·십신 조합·연간 리포트)
+- 캐시 버전: sw CACHE `hanyeon-v61` / index `?v` — engine 39 · app 41 · chart 23 · couple 21 · daily 35 · western 39 · consult 26 · luck 22 · tojeong 35 · tarot 36 · shinjeom 33 · selftest 40 · style 9
 
 ## 현재 위치
 
