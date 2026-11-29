@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 전문가 고도화 2단계(다중 프로필·세운 비교·십신 조합·연간 리포트)
-- 캐시 버전: sw CACHE `hanyeon-v61` / index `?v` — engine 39 · app 41 · chart 23 · couple 21 · daily 35 · western 39 · consult 26 · luck 22 · tojeong 35 · tarot 36 · shinjeom 33 · selftest 40 · style 9
+- 최신 커밋: `git log -1` 참고 — 주식운세 날짜별 같은 결과 수정(달 심리·정확도 가중·7일 표)·이별 상담 고른 날짜 기준
+- 캐시 버전: sw CACHE `hanyeon-v62` / index `?v` — engine 40 · app 41 · chart 23 · couple 21 · daily 35 · western 40 · consult 27 · luck 22 · tojeong 35 · tarot 36 · shinjeom 33 · selftest 41 · style 9
 
 ## 현재 위치
 

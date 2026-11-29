@@ -194,7 +194,7 @@ function buildConsult(key, p, isMale, t, pd) {
     if (!ready) return `<div class="card gold"><div class="sec-t">${title}</div>${head2}</div>`;
 
     // 분석 — engine.js breakupAnalysis (고정 인연 + 60일 추이 + 90일 재회 스캔)
-    const A = breakupAnalysis(ST.p1, ST.p2, ST.breakup.date);
+    const A = breakupAnalysis(ST.p1, ST.p2, ST.breakup.date, t); // 고른 날짜 기준(예전엔 항상 오늘이라 날짜를 바꿔도 같았음)
     const lvCls = { recover: "b-charge", time: "b-neutral", end: "b-tension" }[A.level.k];
     const brokeDate = new Date(Math.floor(ST.breakup.date / 10000), Math.floor(ST.breakup.date / 100) % 100 - 1, ST.breakup.date % 100, 12);
     // 🔮 신점 — 오방기 2깃발 (이별 분석 점수에 가중)
@@ -202,7 +202,7 @@ function buildConsult(key, p, isMale, t, pd) {
     let astroHtml = "";
     if (window.Astronomy) {
       const skyList = [{ key: "Moon", ko: "달", mean: "감정" }, ...INVEST_PLANETS];
-      const skyB = planetPositions(skyList, brokeDate), skyN = planetPositions(skyList, today());
+      const skyB = planetPositions(skyList, brokeDate), skyN = planetPositions(skyList, t);
       const natalPos = key => natalOf(partner).find(x => x.key === key) || natalFullOf(partner).find(x => x.key === key);
       const sigRow = sky => {
         const hits = [];
@@ -219,7 +219,7 @@ function buildConsult(key, p, isMale, t, pd) {
       const bSig = sigRow(skyB), nSig = sigRow(skyN);
       astroHtml = `<div class="sec-t">🌠 점성술 — 헤어진 날의 하늘과 지금</div>
         <div class="reason"><b>${fmtYMD(ST.breakup.date)} 하늘</b> — ${posStr(skyB)}<div class="rx">${bSig.length ? esc(bSig.join(" / ")) : "뚜렷한 각 없음"}</div></div>
-        <div class="reason"><b>지금 하늘</b> — ${posStr(skyN)}<div class="rx">${nSig.length ? esc(nSig.join(" / ")) : "뚜렷한 각 없음"}</div></div>`;
+        <div class="reason"><b>${fmtYMD(t)} 하늘(고른 날)</b> — ${posStr(skyN)}<div class="rx">${nSig.length ? esc(nSig.join(" / ")) : "뚜렷한 각 없음"}</div></div>`;
     }
     // 타로 5장 — 이별 스프레드 (메뉴 열 때·다시 뽑기·조건 변경 시 새로 섞음)
     const pick = tarotSpread(ST.breakup, `${ST.breakup.date}-${ST.p1.name}-${ST.p2.name}-${ST.breakup.who}-${who}`, 5);
@@ -233,7 +233,7 @@ function buildConsult(key, p, isMale, t, pd) {
     // (표기 버그 수정: 예전엔 "최근 7일"이라 쓰고 미래 7일을 세고 있었다)
     let pMiss = 0, pMissNext = 0, vMiss = 0, vMissNext = 0;
     for (let i = 0; i < 7; i++) {
-      const dPast = getDayGZ(addDays(today(), -i)), dNext = getDayGZ(addDays(today(), i + 1));
+      const dPast = getDayGZ(addDays(t, -i)), dNext = getDayGZ(addDays(t, i + 1));
       if (dPast.oh === partnerWantOh) pMiss++;
       if (dNext.oh === partnerWantOh) pMissNext++;
       if (dPast.oh === viewerWantOh) vMiss++;
@@ -252,7 +252,7 @@ function buildConsult(key, p, isMale, t, pd) {
             <tr><td>고정 인연 점수</td><td>${A.c.score} (${A.c.grade}) — 천간합·지지 합충 기준</td></tr>
             <tr><td>헤어진 뒤 기운 추이</td><td>재결합 기운 ${A.bond}일 vs 이별 기운 ${A.sep}일 (최근 60일)</td></tr>
             <tr><td>앞 90일 재회 신호</td><td>기운이 맞는 날 ${A.recoveryDays}일 / 90일</td></tr>
-            <tr><td>이별 후 경과</td><td>${A.daysSince}일</td></tr>
+            <tr><td>이별 후 경과</td><td>${A.daysSince}일 (${fmtYMD(t)} 기준)</td></tr>
           </table></div></div>
       <div class="sec-t">상대의 현재 마음 — 타로 5장 <small><button onclick="redrawBreakupTarot()" style="font-size:12px;padding:3px 8px">🔄 다시 뽑기</button></small></div>${cardHtml}
       <div class="reason"><b>타로 종합</b> — ${esc(tVerdict)}</div>
@@ -357,44 +357,30 @@ function buildConsult(key, p, isMale, t, pd) {
 
   if (key === "stock") {
     title = "주식운세 — 투자·매매 컨디션";
-    const dw = dayWealth(p, t);
-    let iv = null;
-    try { iv = investSync(p, t); } catch (e) { rows.push({ t: "천문 계산 불가", s: 0, x: "astronomy.js 로드 실패 — 사주 재물 기운만 반영합니다" }); }
+    const S = stockDay(p, t, pd);
+    const { dw, iv, total, verdict, spotLv, derivLv, instNote } = S;
+    if (S.err) rows.push({ t: "천문 계산 불가", s: 0, x: "astronomy.js 로드 실패 — 사주 재물 기운만 반영합니다" });
     // 사주 쪽 — 재성 성향과 손실 경계
     rows.push({ t: `오늘 재물 기운 ${dw.raw}점`, s: dw.raw, x: dw.tags.length ? "근거: " + dw.tags.join(" · ") : "특별한 재물 기운 없는 평범한 하루" });
     if (pd.sg === "편재") rows.push({ t: "투자 성향 — 편재(단타·변동성)", s: 2, x: "기회를 빠르게 잡는 기운. 변동성 매매엔 유리하지만 욕심은 두 배로 커진다" });
-    else if (pd.sg === "정재") rows.push({ t: "투자 성향 — 정재(안정·장기)", s: 2, x: "차분한 계산이 살아나는 날. 배당·적립식·장유물(장기 보유) 관점에 유리" });
+    else if (pd.sg === "정재") rows.push({ t: "투자 성향 — 정재(안정·장기)", s: 2, x: "차분한 계산이 살아나는 날. 배당·적립식·장기 보유 관점에 유리" });
     else if (pd.sg === "겁재") rows.push({ t: "겁재(손실 경계)", s: -3, x: "투기 심리와 경쟁이 커지는 날 — 추격 매수·레버리지·남들이 사는 것 따라 사기 금지" });
     if (pd.rel === "충") rows.push({ t: "일지 충(변동성)", s: -2, x: "시장·내 자리가 흔들리는 날 — 호가 실수·타이밍 놓침 조심" });
     if (pd.dayGZ.oh === p.yongsin) rows.push({ t: "용신일(판단력 회복)", s: 3, x: "부족한 기운이 채워져 냉정한 판단이 가능한 날" });
-    // 서양 쪽 — 투자 행성 트랜짓
+    if (S.judge) rows.push({ t: `판단 컨디션 — 12운성 ${pd.ws}${pd.sg === "편관" ? " · 편관" : pd.sg === "정관" ? " · 정관" : ""}`, s: S.judge, x: S.judge > 0 ? "판단력과 실행력이 살아 있는 날 — 세운 원칙대로 실행하기 좋다" : "판단이 흐려지거나 압박을 받는 날 — 충동 매매를 줄이고 원칙만 지키기" });
+    // 서양 쪽 — 투자 행성 트랜짓(정확한 각일수록 강하게) + 달(그날의 시장 심리)
     if (iv) {
-      iv.harm.forEach(x => rows.push({ t: `${x.t.ko} 조화 (${x.a.ko} · 내 ${x.n.ko})`, s: Math.round(x.c * 10) / 10, x: `${x.t.mean} 행성이 내 ${josa(x.n.ko, "과", "와")} 조화 — ${x.t.mean} 기운이 나를 돕는 날` }));
-      iv.tense.forEach(x => rows.push({ t: `${x.t.ko} 긴장 (${x.a.ko} · 내 ${x.n.ko})`, s: Math.round(x.c * 10) / 10, x: `${x.t.mean} 행성에 긴장각 — ${x.t.mean} 쪽에 변수가 끼어들기 쉬운 날` }));
+      iv.harm.forEach(x => rows.push({ t: `${x.t.ko} 조화 (${x.a.ko} · 내 ${x.n.ko})`, s: x.c, x: `${x.t.mean} 행성이 내 ${josa(x.n.ko, "과", "와")} 조화 — ${x.t.mean} 기운이 나를 돕는 날 (정확도 ${Math.abs(tDiff(x.t, x.n) - x.a.ang).toFixed(1)}° 차)` }));
+      iv.tense.forEach(x => rows.push({ t: `${x.t.ko} 긴장 (${x.a.ko} · 내 ${x.n.ko})`, s: x.c, x: `${x.t.mean} 행성에 긴장각 — ${x.t.mean} 쪽에 변수가 끼어들기 쉬운 날 (정확도 ${Math.abs(tDiff(x.t, x.n) - x.a.ang).toFixed(1)}° 차)` }));
+      if (iv.moon) rows.push({ t: `달 ☾ ${iv.moon.sign} — 오늘의 시장 심리`, s: iv.moon.mood, x: iv.moon.hits.length ? iv.moon.hits.map(h => `내 ${h.n.ko}${josa(h.n.ko, "과", "와").slice(-1)} ${h.a.ko}`).join(" · ") + (iv.moon.mood > 0 ? " — 돈 감각이 살아나는 심리" : iv.moon.mood < 0 ? " — 불안·과욕이 끼기 쉬운 심리" : " — 심리 영향 중립") : "달이 내 투자 행성과 각을 맺지 않는 날 — 심리 변수 적음" });
     }
-    // 판정 — 사주 재물×3 + 투자 행성 합산 (임계값은 1년 분포 시뮬레이션으로 보정: 적극 ~14%)
-    const total = Math.round(dw.raw * 3 + (iv ? iv.west : 0));
-    const verdict = total >= 16 ? ["적극 매매 유리", "b-charge", "기운이 가장 잘 맞는 날. 계획한 매매라면 움직여도 좋습니다."]
-      : total >= 8 ? ["분할 접근 유리", "b-flow", "방향은 맞지만 확신은 중간. 한 번에 다 넣지 말고 나눠 접근하세요."]
-      : total >= 0 ? ["관망", "b-neutral", "특별한 신호 없는 날. 관찰하고 기회를 기다리는 게 이득입니다."]
-      : total >= -6 ? ["추격·레버리지 조심", "b-tension", "실수가 늘어나는 기운. 포지션을 줄이고 손절 원칙을 지키세요."]
-      : ["현금 지키기", "b-tension", "손실 기운이 우세한 날. 새 진입은 피하고 현금을 지키는 것이 최선."];
-    // 상품별 컨디션 — 현물 주식(정재·안정 기운)과 파생·선물·레버리지(편재·변동 기운)는 성격이 다르다
-    // 명리: 정재=안정 재물 / 편재=변동·투기 재물. 점성: 금성=돈, 토성=제한·손실, 명왕성=레버리지·대량 자금
-    const venusHarm = iv ? iv.harm.filter(x => x.t.key === "Venus").reduce((s, x) => s + x.c, 0) : 0;
-    const saturnTense = iv ? iv.tense.filter(x => x.t.key === "Saturn").reduce((s, x) => s + x.c, 0) : 0; // 음수(감점)
-    const plutoHarm = iv ? iv.harm.filter(x => x.t.key === "Pluto").reduce((s, x) => s + x.c, 0) : 0;
-    const spot = Math.round((dw.raw + (pd.sg === "정재" ? 2 : pd.sg === "편재" ? -2 : 0) + venusHarm + saturnTense * 1.5) * 10) / 10;
-    const spotLv = spot >= 3 ? ["유리", "b-charge"] : spot >= 0 ? ["보통", "b-neutral"] : spot >= -3 ? ["조심", "b-tension"] : ["위험", "b-tension"];
-    const deriv = Math.round(((pd.sg === "편재" ? 2 : pd.sg === "정재" ? -2 : 0) + plutoHarm + (pd.rel === "충" ? 1 : 0) + saturnTense) * 10) / 10;
-    const derivLv = deriv >= 4 ? ["유리 (고변동)", "b-charge"] : deriv >= 1 ? ["기회 (고변동 주의)", "b-flow"] : deriv >= -2 ? ["보통", "b-neutral"] : ["조심", "b-tension"];
-    const instNote = deriv > spot ? "변동성을 직접 다루는 파생·선물·레버리지 쪽 기운이 현물보다 강한 날입니다." : spot > deriv ? "안정적인 현물 주식 쪽 기운이 파생보다 강한 날입니다." : "현물과 파생의 기운 차이가 크지 않은 날입니다.";
     return `<div class="card gold"><div class="sec-t">${title} <small>${esc(p.name)} · ${fmtYMD(t)} · 판정 ${total}점</small></div>
       <div style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span class="badge ${verdict[1]}">${verdict[0]}</span>
         <span class="badge ${spotLv[1]}" title="정재·안정 기운 기준">🏢 현물 주식 — ${spotLv[0]}</span>
         <span class="badge ${derivLv[1]}" title="편재·변동 기운 기준">🌊 파생·선물·레버리지 — ${derivLv[0]}</span></div>
       ${rows.map(x => scoreRow(x)).join("")}
       <div class="sec-t">조언</div><div class="reason">${esc(verdict[2])} ${esc(instNote)}</div>
+      ${stockWeekHTML(p, t, total)}
       <div style="font-size:12px;color:var(--sub);margin-top:8px">⚠️ 사주·점성술 기반의 재미용 참고이며 <b>투자 판단이나 매매 권유가 아닙니다</b>. 실제 투자 결정과 책임은 본인에게 있습니다. 실시간 주가·종목 데이터는 반영되지 않습니다.</div></div>`;
   }
 
@@ -467,6 +453,43 @@ function buildConsult(key, p, isMale, t, pd) {
     return wrap(title, pd, rows, `올해는 '${toneWord(ySs)}'의 기운이 큰 물결입니다. 좋은 달에 중요한 일을 배치하고, ${yRel === "충" ? "년지 충의 해라 변동을 계획적으로 받아들이세요." : "흐름이 꺾이는 달(일지 충월)만 피하면 무난합니다."}`) + table;
   }
   return "";
+}
+
+// 주식운세 하루 판정 — 사주 재물×3 + 투자 행성(정확도 가중) + 달 심리×1.5 + 판단 컨디션×1.5
+// 임계값은 두 사람 2년(1,460일) 분포로 보정: 적극 ~14% · 분할 ~26% · 관망 ~35% · 조심 ~17% · 현금 ~8%
+function stockDay(p, t, pd) {
+  pd = pd || personDay(p, t);
+  const dw = dayWealth(p, t);
+  let iv = null, err = false;
+  try { iv = investSync(p, t); } catch { err = true; }
+  const judge = (["건록", "제왕", "관대", "장생"].includes(pd.ws) ? 2 : ["사", "절", "묘", "병"].includes(pd.ws) ? -2 : 0) + (pd.sg === "편관" ? -2 : pd.sg === "정관" ? 1 : 0);
+  const mood = iv && iv.moon ? iv.moon.mood : 0;
+  const total = Math.round(dw.raw * 3 + (iv ? iv.west : 0) + mood * 1.5 + judge * 1.5);
+  const verdict = total >= STOCK_TH[0] ? ["적극 매매 유리", "b-charge", "기운이 가장 잘 맞는 날. 계획한 매매라면 움직여도 좋습니다."]
+    : total >= STOCK_TH[1] ? ["분할 접근 유리", "b-flow", "방향은 맞지만 확신은 중간. 한 번에 다 넣지 말고 나눠 접근하세요."]
+    : total >= STOCK_TH[2] ? ["관망", "b-neutral", "특별한 신호 없는 날. 관찰하고 기회를 기다리는 게 이득입니다."]
+    : total >= STOCK_TH[3] ? ["추격·레버리지 조심", "b-tension", "실수가 늘어나는 기운. 포지션을 줄이고 손절 원칙을 지키세요."]
+    : ["현금 지키기", "b-tension", "손실 기운이 우세한 날. 새 진입은 피하고 현금을 지키는 것이 최선."];
+  // 상품별 — 현물(정재·금성·토성 경계)과 파생·레버리지(편재·명왕성·변동) 성격이 다르다. 달 심리는 둘 다에 절반 반영
+  const sum = (arr, key) => iv ? arr.filter(x => x.t.key === key).reduce((a, x) => a + x.c, 0) : 0;
+  const venusHarm = sum(iv ? iv.harm : [], "Venus"), saturnTense = sum(iv ? iv.tense : [], "Saturn"), plutoHarm = sum(iv ? iv.harm : [], "Pluto");
+  const spot = Math.round((dw.raw + (pd.sg === "정재" ? 2 : pd.sg === "편재" ? -2 : 0) + venusHarm + saturnTense * 1.5 + mood * 0.5 + judge * 0.5) * 10) / 10;
+  const deriv = Math.round(((pd.sg === "편재" ? 2 : pd.sg === "정재" ? -2 : 0) + plutoHarm + (pd.rel === "충" ? 1 : 0) + saturnTense + mood * 0.5 + (judge < 0 ? -1 : 0)) * 10) / 10;
+  const spotLv = spot >= 3 ? ["유리", "b-charge"] : spot >= 0 ? ["보통", "b-neutral"] : spot >= -3 ? ["조심", "b-tension"] : ["위험", "b-tension"];
+  const derivLv = deriv >= 4 ? ["유리 (고변동)", "b-charge"] : deriv >= 1 ? ["기회 (고변동 주의)", "b-flow"] : deriv >= -2 ? ["보통", "b-neutral"] : ["조심", "b-tension"];
+  const instNote = deriv > spot ? "변동성을 직접 다루는 파생·선물·레버리지 쪽 기운이 현물보다 강한 날입니다." : spot > deriv ? "안정적인 현물 주식 쪽 기운이 파생보다 강한 날입니다." : "현물과 파생의 기운 차이가 크지 않은 날입니다.";
+  return { dw, iv, err, judge, mood, total, verdict, spot, deriv, spotLv, derivLv, instNote };
+}
+const STOCK_TH = [23, 16, 8, 3]; // 2026-11-29 보정: 4명×730일 2,920일 분포의 상위 14%·40%·75%·92% 경계
+// 7일 매매 타이밍 — 고른 날짜부터 7일의 판정을 나란히(가장 좋은 날·조심할 날 표시)
+function stockWeekHTML(p, t0, total0) {
+  const days = [];
+  for (let i = 0; i < 7; i++) { const d = addDays(t0, i); if (ymdOf(d) > 21001231) break; const S = i ? stockDay(p, d) : { total: total0 }; days.push({ d, total: i ? S.total : total0, v: i ? S.verdict : null }); }
+  const best = Math.max(...days.map(x => x.total)), worst = Math.min(...days.map(x => x.total));
+  const label = n => n >= STOCK_TH[0] ? "적극" : n >= STOCK_TH[1] ? "분할" : n >= STOCK_TH[2] ? "관망" : n >= STOCK_TH[3] ? "조심" : "현금";
+  return `<div class="sec-t">7일 매매 타이밍 <small>(고른 날부터 · 같은 기준 점수)</small></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px">${days.map(x => `<div style="padding:6px 2px;border-radius:8px;border:1px solid ${x.total === best ? "var(--gold)" : x.total === worst ? "rgba(255,90,90,.6)" : "var(--line2)"}"><div style="color:var(--sub)">${fmtYMD(x.d)}</div><b style="font-size:15px;color:${x.total === best ? "var(--gold2)" : x.total === worst ? "var(--bad)" : "var(--ink)"}">${x.total}</b><div>${label(x.total)}</div></div>`).join("")}</div>
+    <div style="font-size:12px;color:var(--sub);margin-top:4px">금테 = 7일 중 기운이 가장 좋은 날 · 붉은 테 = 가장 조심할 날</div>`;
 }
 
 function gradeRow(pd) {

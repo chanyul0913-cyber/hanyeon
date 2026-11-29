@@ -15,16 +15,27 @@ const ASPECTS = [
   { ang: 180, orb: 8, ko: "대립(Opposition)", mean: "강한 끌림과 함께 오는 긴장 — 자석 같은 인연", s: 3 }
 ];
 
-function planetPositions(list, date) { // 행성 목록의 황경 위치(별자리·원소 포함) — 달은 특수 계산
+function planetPositions(list, date, exact) { // exact: 명왕성도 정밀 계산(출생 차트처럼 한 번만 구할 때 — 보간은 격자 2점이 필요해 오히려 2배) // 행성 목록의 황경 위치(별자리·원소 포함) — 달은 특수 계산
   const A = window.Astronomy, d = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
   return list.map(x => {
     let elon;
     if (x.key === "Moon") elon = A.EclipticGeoMoon(d).lon;
     else if (x.key === "Sun") elon = A.SunPosition(d).elon; // GeoVector+Ecliptic와 같은 값, 3배 빠름
+    else if (x.key === "Pluto" && !exact) elon = plutoElon(d); // 정밀 계산이 하루 40ms라 격자 보간(오차 0.01° 미만)
     else elon = A.Ecliptic(A.GeoVector(A.Body[x.key], d, true)).elon;
     const z = ZODIAC[Math.floor(((elon % 360) + 360) % 360 / 30)];
     return { ...x, elon, sign: z.name, el: z.el }; // el = 별자리 원소(불·흙·바람·물)
   });
+}
+// 명왕성은 하루 0.04° 이하로 움직여 16일 격자 사이를 직선 보간해도 오차가 0.01° 미만(selftest가 대조).
+// astronomy-engine의 명왕성 정밀 계산이 한 번에 약 40ms라, 7일 표·연간 스캔에서 병목이었다.
+const PLUTO_GRID = new Map(), PLUTO_STEP = 16 * 864e5;
+function plutoAt(ms) { if (!PLUTO_GRID.has(ms)) { if (PLUTO_GRID.size > 400) PLUTO_GRID.clear(); const A = window.Astronomy; PLUTO_GRID.set(ms, A.Ecliptic(A.GeoVector(A.Body.Pluto, new Date(ms), true)).elon); } return PLUTO_GRID.get(ms); }
+function plutoElon(d) {
+  const t = d.getTime(), a = Math.floor(t / PLUTO_STEP) * PLUTO_STEP, f = (t - a) / PLUTO_STEP;
+  const e0 = plutoAt(a); let e1 = plutoAt(a + PLUTO_STEP);
+  if (e1 - e0 > 180) e1 -= 360; else if (e0 - e1 > 180) e1 += 360; // 0°/360° 경계
+  return ((e0 + (e1 - e0) * f) % 360 + 360) % 360;
 }
 const natalDate = p => new Date(p.profile.y, p.profile.m - 1, p.profile.d, p.profile.h === "" ? 12 : +p.profile.h, +p.profile.mi || 0, 0);
 function westPositions(p) { return planetPositions(WEST_PLANETS, natalDate(p)); }
@@ -163,7 +174,7 @@ function investTransits(date) { // 그날의 투자 행성 위치 (날짜당 1�
   return INVEST_CACHE.get(k);
 }
 function natalFullOf(p) { // 출생 차트의 투자 행성 위치 (사람당 1회 계산 후 캐시)
-  if (!NATAL_FULL_CACHE.has(p)) NATAL_FULL_CACHE.set(p, planetPositions(INVEST_PLANETS, natalDate(p)));
+  if (!NATAL_FULL_CACHE.has(p)) NATAL_FULL_CACHE.set(p, planetPositions(INVEST_PLANETS, natalDate(p), true));
   return NATAL_FULL_CACHE.get(p);
 }
 // 그 사람 기준 오늘의 투자 기운 — 투자 행성 × 본인 투자 행성의 16쌍 각을 합산(조화 +, 긴장 −)
@@ -174,10 +185,21 @@ function investSync(p, date) {
   for (const t of T) for (const n of N) {
     const a = findTAspect(t.elon, n.elon);
     if (!a) continue;
-    const c = a.s * t.w;
+    const dev = Math.abs(tDiff(t, n) - a.ang);
+    const c = Math.round(a.s * t.w * (1 - 0.5 * dev / a.orb) * 10) / 10; // 정확한 각일수록 강하게(가장자리는 절반) — 느린 행성이 며칠 내내 같은 점수를 찍던 것 완화
     west += c;
     const item = { t, n, a, diff: tDiff(t, n), c };
     (a.s > 0 ? harm : tense).push(item);
   }
-  return { harm, tense, west: Math.round(west * 10) / 10 };
+  // 달(하루 13°) — 시장 심리·그날의 기분. 내 금성·목성(돈)과 조화면 +, 토성·명왕성(손실·과욕)과 긴장이면 −. 매일 바뀌는 요소
+  const moon = transitsOf(date).find(x => x.key === "Moon"), moonHits = [];
+  let mood = 0;
+  if (moon) for (const n of N) {
+    const a = findTAspect(moon.elon, n.elon);
+    if (!a) continue;
+    const money = n.key === "Venus" || n.key === "Jupiter";
+    const c = a.s > 0 ? (money ? 2 : 1) : (money ? -1 : -2);
+    mood += c; moonHits.push({ n, a, c });
+  }
+  return { harm, tense, west: Math.round(west * 10) / 10, moon: moon ? { sign: moon.sign, el: moon.el, hits: moonHits, mood } : null };
 }

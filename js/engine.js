@@ -392,9 +392,9 @@ function yearToneSeries(p, startY, count) {
 }
 
 // 이별 분석 종합 — 고정 인연 점수 + 헤어진 뒤 기운 추이 + 앞 90일 재회 신호를 합쳐 3단계 판정
-function breakupAnalysis(p1, p2, brokeYmd) {
+function breakupAnalysis(p1, p2, brokeYmd, asOf) { // asOf: 기준일(운세 상담에서 고른 날짜). 없으면 오늘
   const broke = new Date(Math.floor(brokeYmd / 10000), Math.floor(brokeYmd / 100) % 100 - 1, brokeYmd % 100, 12);
-  const t = new Date(); const todayN = ymdOf(t);
+  const t = asOf ? new Date(asOf.getFullYear(), asOf.getMonth(), asOf.getDate(), 12) : new Date(); const todayN = ymdOf(t);
   const daysSince = Math.max(0, Math.round((t - broke) / 86400000));
   const c = coupleFixed(p1, p2);
   // 헤어진 날~오늘(최대 60일 창) — 이별 기운(충·원진)과 재결합 기운(육합·삼합) 비율

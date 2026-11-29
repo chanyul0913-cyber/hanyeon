@@ -138,6 +138,14 @@ async function selfTest() {
     // 13) 투자(주식) 트랜짓 — 합산 범위·쌍 개수 상한(4×4=16)
     const iv = investSync(p1, d);
     ok(typeof iv.west === "number" && Math.abs(iv.west) <= 40 && iv.harm.length + iv.tense.length <= 16);
+    ok(!iv.moon || (Math.abs(iv.moon.mood) <= 8 && iv.moon.hits.length <= 4)); // 달 심리 — 내 투자 행성 4개까지
+    // 13-2) 명왕성 격자 보간 — 정밀 계산과 0.05° 이내(1900~2100 표본, 경계 포함)
+    const A = window.Astronomy;
+    for (const [y, m, dd] of [[1901, 3, 7], [1950, 11, 30], [1981, 8, 13], [2008, 1, 1], [2026, 11, 29], [2071, 6, 15], [2099, 12, 31]]) {
+      const dt = new Date(y, m - 1, dd, 12), ex = A.Ecliptic(A.GeoVector(A.Body.Pluto, dt, true)).elon;
+      let df = Math.abs(plutoElon(dt) - ex) % 360; if (df > 180) df = 360 - df;
+      ok(df < 0.05);
+    }
   }
 
   // 14) 이별·재회 — 스캔 범위·판정 단계·월 경계 순회(2026-11-30→12월 넘김)
