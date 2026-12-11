@@ -225,7 +225,7 @@ function buildConsult(key, p, isMale, t, pd) {
     const pick = tarotSpread(ST.breakup, `${ST.breakup.date}-${ST.p1.name}-${ST.p2.name}-${ST.breakup.who}-${who}`, 5);
     const BPOS = ["그동안의 관계", "헤어진 뒤 상대의 마음", "상대가 남긴 연결고리", "앞으로의 상대 마음", "이 관계의 미래"];
     const cards = pick.map(c2 => { const t2 = TAROT[c2.i]; return { t: t2, rev: c2.rev, tone: c2.rev ? t2[7] : t2[6], text: c2.rev ? t2[5] : t2[4] }; });
-    const cardHtml = cards.map((c, k) => `<div class="part"><div class="pt"><span>${BPOS[k]} <span class="pv">${c.t[0]}. ${c.t[1]} · ${c.rev ? "역방향" : "정방향"}</span></span><span class="ps" style="color:${c.tone > 0 ? "var(--good)" : c.tone < 0 ? "var(--bad)" : "var(--sub)"}">${c.tone > 0 ? "긍정" : c.tone < 0 ? "주의" : "복합"}</span></div><div class="px" style="font-size:20px;text-align:center;margin:4px 0;${c.rev ? "transform:rotate(180deg)" : ""}">${c.t[3]}</div><div class="px">${esc(c.text)}</div></div>`).join("");
+    const cardHtml = cards.map((c, k) => `<div class="part"><div class="pt"><span>${BPOS[k]} <span class="pv">${tarotName(c.t)} · ${c.rev ? "역방향" : "정방향"}</span></span><span class="ps" style="color:${c.tone > 0 ? "var(--good)" : c.tone < 0 ? "var(--bad)" : "var(--sub)"}">${c.tone > 0 ? "긍정" : c.tone < 0 ? "주의" : "복합"}</span></div><div class="px" style="font-size:20px;text-align:center;margin:4px 0;${c.rev ? "transform:rotate(180deg)" : ""}">${c.t[3]}</div><div class="px">${esc(c.text)}</div></div>`).join("");
     const tSum = cards.reduce((s, c) => s + c.tone, 0) + cards[1].tone;
     const tVerdict = tSum >= 4 ? "카드는 아직 마음이 완전히 식지 않았다고 봅니다. 연결고리를 끊지 말고 천천히." : tSum >= 1 ? "마음은 복잡하지만 문이 닫힌 상태는 아닙니다. 서두르지 않고 신호를 보세요." : tSum >= -2 ? "정리 중인 마음입니다. 지금은 부재중 신호 — 기다림과 자기 회복이 병행되어야 합니다." : "카드도 마음이 멀어졌다고 봅니다. 붙잡기보다 스스로를 돌보는 시간이 필요합니다.";
     // 사주로 보는 상대의 마음 — 그리움 기운(상대의 관성·재성일)을 지난 7일과 앞 7일로 나눠 센다.
@@ -337,8 +337,8 @@ function buildConsult(key, p, isMale, t, pd) {
       : sum >= 1 ? "호조건이지만 한 군데 조심스러운 부분이 있습니다. 서두르지 마세요."
       : sum >= -1 ? "복잡하게 얽힌 하루입니다. 한 걸음 물러나 확인하고 움직이세요."
       : "지치기 쉬운 하루입니다. 결정과 다툼은 피하고 쉬어 가세요.";
-    const cardHtml = cards.map((c, k) => `<div class="part"><div class="pt"><span>${POS[k]} <span class="pv">${c.t[0]}. ${c.t[1]} · ${c.rev ? "역방향" : "정방향"}</span></span><span class="ps" style="color:${c.tone > 0 ? "var(--good)" : c.tone < 0 ? "var(--bad)" : "var(--sub)"}">${c.tone > 0 ? "긍정" : c.tone < 0 ? "주의" : "복합"}</span></div><div class="px" style="font-size:22px;text-align:center;margin:6px 0;${c.rev ? "transform:rotate(180deg)" : ""}">${c.t[3]}</div><div class="px">${esc(c.text)}</div></div>`).join("");
-    return `<div class="card gold"><div class="sec-t">${title} <small>${esc(p.name)} · ${String(pd.date).slice(4, 6)}/${String(pd.date).slice(6)} · 결과는 하루 동안 같게 유지</small></div>${cardHtml}
+    const cardHtml = cards.map((c, k) => `<div class="part"><div class="pt"><span>${POS[k]} <span class="pv">${tarotName(c.t)} · ${c.rev ? "역방향" : "정방향"}</span></span><span class="ps" style="color:${c.tone > 0 ? "var(--good)" : c.tone < 0 ? "var(--bad)" : "var(--sub)"}">${c.tone > 0 ? "긍정" : c.tone < 0 ? "주의" : "복합"}</span></div><div class="px" style="font-size:22px;text-align:center;margin:6px 0;${c.rev ? "transform:rotate(180deg)" : ""}">${c.t[3]}</div><div class="px">${esc(c.text)}</div></div>`).join("");
+    return `<div class="card gold"><div class="sec-t">${title} <small>${esc(p.name)} · ${String(pd.date).slice(4, 6)}/${String(pd.date).slice(6)}</small></div>${cardHtml}
       <div class="reason"><b>종합</b> — ${esc(verdict)}</div>
       <div style="margin-top:10px;text-align:center"><button onclick="redrawConsultTarot()">🔄 다시 뽑기</button></div>
       <div style="font-size:12px;color:var(--sub);margin-top:8px">재미용 점입니다. 메뉴를 열 때마다, 다시 뽑기를 누를 때마다 카드를 새로 섞습니다.</div></div>`;
