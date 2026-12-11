@@ -3,12 +3,12 @@
 > 이 문서는 "지금 프로젝트가 어디에 있는지"를 담는 살아있는 문서다. **세션을 마칠 때마다 최신으로 갱신**한다.
 > 규칙·파일 구조는 `AGENTS.md`, 세션별 작업 이력은 `작업기록.md`를 본다.
 
-최종 갱신: 2026-12-02 (Claude Code)
+최종 갱신: 2026-12-11 (Claude Code)
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 주식운세 현물 늘 나쁨·파생 늘 유리 쏠림 수정(느린 행성 배경 제한·임계 재보정)
-- 캐시 버전: sw CACHE `hanyeon-v63` / index `?v` — engine 40 · app 41 · chart 23 · couple 21 · daily 35 · western 40 · consult 28 · luck 22 · tojeong 35 · tarot 36 · shinjeom 33 · selftest 41 · style 9
+- 최신 커밋: `git log -1` 참고 — 타로 78장 덱·예/아니오 한 장·글꼴 서버 미리 연결
+- 캐시 버전: sw CACHE `hanyeon-v64` / index `?v` — engine 40 · app 41 · chart 23 · couple 21 · daily 35 · western 40 · consult 29 · luck 22 · tojeong 35 · tarot 37 · shinjeom 33 · selftest 41 · style 9
 
 ## 현재 위치
 

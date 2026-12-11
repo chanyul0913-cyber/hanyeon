@@ -1,5 +1,5 @@
 "use strict";
-// 합연 — 타로 탭: 메이저 아르카나 22장 중 3장(과거·현재·미래)을 뽑아 '나를 향한 상대의 마음'을 읽는다.
+// 합연 — 타로 탭: 78장 덱(메이저 22 + 마이너 56) 중 3장(과거·현재·미래)을 뽑아 '나를 향한 상대의 마음'을 읽는다.
 // 방향 선택: 여자의 마음(남자가 뽑기) / 남자의 마음(여자가 뽑기). 카드 뜻은 주어 없이 써서 양방향 공용.
 // 카드 뜻은 일반적으로 알려진 메이저 아르카나 의미를 연애 질문에 맞게 이 사이트가 정리한 것. 사주 계산과 무관.
 // [번호, 이름, 영문, 기호, 정방향 뜻, 역방향 뜻, 정방향 톤, 역방향 톤] — 톤: 1 긍정 · 0 복합 · -1 주의
@@ -27,12 +27,81 @@ const TAROT = [
   [20, "심판", "Judgement", "📯", "관계를 다시 돌아보고 새롭게 시작하려 합니다. 다시 기회를 주고 싶어 합니다.", "지난 일에 머물러 결정을 내리지 못합니다.", 1, -1],
   [21, "세계", "The World", "🌍", "만족스럽고 완성된 마음. 오래 함께하고 싶다고 느낍니다.", "조금 아쉬움이 남아 있습니다. 마무리하지 못한 이야기가 있습니다.", 1, 0]
 ];
+// 마이너 아르카나 56장 — 전문 타로 사이트처럼 78장 덱으로 뽑는다. [슈트, 기호, 영문, 정방향 뜻, 역방향 뜻, 정 톤, 역 톤] (2026-12-11 추가)
+// 완드=열정·행동, 컵=감정·사랑, 소드=생각·갈등, 펜타클=현실·안정. 이름은 숫자가 아니라 문자열이라 표시는 tarotName()으로.
+const TAROT_RANK = ["에이스", "2", "3", "4", "5", "6", "7", "8", "9", "10", "시종", "기사", "여왕", "왕"];
+const TAROT_RANK_EN = ["Ace", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Page", "Knight", "Queen", "King"];
+const TAROT_SUITS = [
+  ["완드", "🪄", "Wands", [
+    ["새 설렘과 적극적인 끌림이 시작됩니다.", "설렘이 식었거나 시작이 자꾸 미뤄집니다.", 1, -1],
+    ["관계의 다음 단계를 계획하며 앞날을 그려 봅니다.", "망설이며 결정을 미루고 있습니다.", 1, -1],
+    ["관계가 넓어지고 기다리던 소식이 다가옵니다.", "기대만큼 진전이 없어 답답합니다.", 1, -1],
+    ["함께 있으면 편안하고 축하할 일이 생깁니다.", "겉으론 평온하지만 마음이 들뜨지 않습니다.", 1, 0],
+    ["사소한 경쟁이나 말다툼이 오갑니다.", "다툼을 피하려 속으로 참고 있습니다.", -1, 0],
+    ["당신을 자랑스러워하고 드러내고 싶어 합니다.", "인정받지 못했다는 서운함이 있습니다.", 1, -1],
+    ["관계를 지키려고 버티고 있습니다.", "지쳐서 물러서고 싶어 합니다.", 0, -1],
+    ["연락과 진전이 빠르게 이어집니다.", "연락이 엇갈리고 속도가 맞지 않습니다.", 1, -1],
+    ["상처받을까 조심하며 경계하고 있습니다.", "경계를 풀지 못해 지쳐 갑니다.", 0, -1],
+    ["관계에 부담과 책임을 크게 느낍니다.", "짐을 내려놓고 싶어 합니다.", -1, 0],
+    ["호기심 어린 호감, 가벼운 연락이 옵니다.", "마음이 들떴다 식었다 합니다.", 1, -1],
+    ["열정적으로 다가오지만 성급할 수 있습니다.", "충동적이거나 금방 식을 수 있습니다.", 1, -1],
+    ["자신감 있고 따뜻한 매력으로 끌어당깁니다.", "질투나 자존심이 앞섭니다.", 1, -1],
+    ["관계를 이끌고 책임지려는 든든한 마음입니다.", "고집과 성급함이 부딪힙니다.", 1, -1]]],
+  ["컵", "🍷", "Cups", [
+    ["새로운 사랑의 감정이 넘쳐흐릅니다.", "감정을 억누르거나 마음이 메말라 있습니다.", 1, -1],
+    ["서로 마음이 통하는 깊은 교감입니다.", "마음이 엇갈리고 오해가 생겼습니다.", 1, -1],
+    ["함께 즐겁고 축하할 일이 있습니다.", "주변 사람이나 제삼자 때문에 흔들립니다.", 1, -1],
+    ["무덤덤하고 권태를 느낍니다.", "다시 관심을 가지기 시작합니다.", -1, 1],
+    ["상실감과 후회가 남아 있습니다.", "아픔을 털고 남은 것을 보기 시작합니다.", -1, 1],
+    ["옛 추억과 순수한 정이 떠오릅니다.", "과거에 머물러 앞으로 가지 못합니다.", 1, -1],
+    ["상상만 많고 마음이 헷갈립니다.", "환상이 걷히고 현실을 보게 됩니다.", -1, 0],
+    ["아쉬워도 떠나 더 나은 것을 찾으려 합니다.", "떠날지 머물지 망설입니다.", -1, 0],
+    ["바라던 것이 이루어져 만족스럽습니다.", "만족한 척하지만 허전합니다.", 1, -1],
+    ["함께 가정을 그리는 행복한 마음입니다.", "바라는 미래의 모습이 서로 다릅니다.", 1, -1],
+    ["수줍은 고백이나 다정한 메시지가 옵니다.", "감정 기복이 크고 표현이 서툽니다.", 1, -1],
+    ["로맨틱하게 다가오는 제안이 있습니다.", "말은 달콤하지만 진심인지 살펴야 합니다.", 1, -1],
+    ["깊이 공감하고 보살피는 마음입니다.", "감정에 휩쓸려 예민합니다.", 1, -1],
+    ["감정을 성숙하게 다스리는 너그러운 마음입니다.", "속마음을 숨기거나 감정 조절이 어렵습니다.", 1, -1]]],
+  ["소드", "🗡️", "Swords", [
+    ["마음을 분명히 정리하고 솔직하게 말하려 합니다.", "말이 날카로워 상처를 줄 수 있습니다.", 0, -1],
+    ["마음을 닫고 결정을 피하고 있습니다.", "피하던 결정을 내리려 합니다.", -1, 0],
+    ["마음의 상처와 아픔이 있습니다.", "상처가 조금씩 아물어 갑니다.", -1, 0],
+    ["혼자 쉬며 마음을 추스르는 중입니다.", "다시 움직일 힘을 되찾습니다.", 0, 1],
+    ["이기려는 다툼으로 서로 상처를 줍니다.", "다툼 뒤 화해의 여지를 찾습니다.", -1, 0],
+    ["힘든 시기를 지나 차분한 곳으로 옮겨 갑니다.", "떠나지 못하고 문제에 머뭅니다.", 0, -1],
+    ["숨기는 것이 있거나 속내를 다 말하지 않습니다.", "숨긴 것이 드러나거나 털어놓으려 합니다.", -1, 0],
+    ["스스로 만든 걱정에 묶여 움직이지 못합니다.", "걱정에서 벗어나 자유로워집니다.", -1, 1],
+    ["불안과 걱정으로 잠 못 이룹니다.", "걱정이 줄고 마음이 가벼워집니다.", -1, 0],
+    ["바닥을 찍은 끝, 이제 다시 일어설 차례입니다.", "최악은 지나고 회복이 시작됩니다.", -1, 0],
+    ["상대를 살피며 신중하게 탐색합니다.", "말을 옮기거나 의심이 앞섭니다.", 0, -1],
+    ["생각을 바로 행동으로 옮기려 서두릅니다.", "성급한 말로 일을 그르칠 수 있습니다.", 0, -1],
+    ["냉정하지만 솔직하고 분명한 태도입니다.", "차갑고 날카롭게 대합니다.", 0, -1],
+    ["이성적으로 판단하고 공정하게 대하려 합니다.", "감정 없이 계산적으로 대합니다.", 0, -1]]],
+  ["펜타클", "🪙", "Pentacles", [
+    ["현실적인 안정과 진지한 시작이 보입니다.", "현실 문제로 시작이 미뤄집니다.", 1, -1],
+    ["바쁜 일상 속에서 관계를 맞춰 갑니다.", "일과 관계 사이에서 균형을 잃었습니다.", 0, -1],
+    ["함께 노력해 관계를 쌓아 갑니다.", "손발이 맞지 않아 삐걱거립니다.", 1, -1],
+    ["지키려는 마음이 강해 소유욕이 보입니다.", "붙잡던 것을 내려놓습니다.", 0, 0],
+    ["외롭고 힘든 시기, 도움이 필요합니다.", "어려움이 지나고 손길이 닿습니다.", -1, 1],
+    ["주고받음이 고르고 베풀려는 마음입니다.", "한쪽으로 기운 관계에 서운합니다.", 1, -1],
+    ["결실을 기다리며 관계를 돌아봅니다.", "들인 노력에 비해 결과가 더딥니다.", 0, -1],
+    ["성실하게 관계를 가꾸는 꾸준한 마음입니다.", "관계가 일처럼 느껴져 지칩니다.", 1, -1],
+    ["혼자서도 당당하고 여유롭습니다.", "겉의 여유 뒤에 외로움이 있습니다.", 1, -1],
+    ["가족과 미래까지 생각하는 안정된 마음입니다.", "집안이나 돈 문제로 갈등이 있습니다.", 1, -1],
+    ["진지하게 알아 가려는 마음입니다.", "미적지근하고 진전이 느립니다.", 1, -1],
+    ["느리지만 믿음직하게 다가옵니다.", "너무 신중해 답답합니다.", 1, -1],
+    ["따뜻하게 챙기고 현실적으로 돌봅니다.", "현실 걱정에 마음의 여유가 없습니다.", 1, -1],
+    ["든든하게 책임지려는 안정된 마음입니다.", "돈과 조건을 먼저 따집니다.", 1, -1]]]
+];
+for (const [suit, sym, en, rows] of TAROT_SUITS) rows.forEach((r, k) => TAROT.push([null, `${suit} ${TAROT_RANK[k]}`, `${TAROT_RANK_EN[k]} of ${en}`, sym, r[0], r[1], r[2], r[3]]));
+// 카드 이름 표시 — 메이저는 "6. 연인", 마이너는 "컵 3"
+function tarotName(t) { return t[0] === null ? t[1] : `${t[0]}. ${t[1]}`; }
 const TAROT_POS = ["과거 — 그동안 나를 어떻게 느껴 왔나", "현재 — 지금 나를 향한 마음", "미래 — 앞으로 마음이 향하는 곳"];
 
-// 22장에서 n장을 중복 없이 뽑는다(정·역방향 포함) — 타로 탭·운세 상담(타로운세·이별 5장) 공용. randN은 crypto 없는 환경 폴백 포함
+// 78장에서 n장을 중복 없이 뽑는다(정·역방향 포함) — 타로 탭·운세 상담(타로운세·이별 5장) 공용. randN은 crypto 없는 환경 폴백 포함
 function drawTarotCards(n) { const r = randN(n * 2), pool = TAROT.map((_, i) => i); return Array.from({ length: n }, (_, k) => ({ i: pool.splice(r[k] % pool.length, 1)[0], rev: r[n + k] % 2 === 1 })); }
 
-function drawTarot() { ST.tarot = drawTarotCards(3); renderTarot(); }
+function drawTarot() { ST.tarot = drawTarotCards(ST.tarotDir === "yn" ? 1 : 3); renderTarot(); }
 
 function setTarotDir(k) { ST.tarotDir = k; ST.tarot = null; renderTarot(); } // 질문이 바뀌면 새로 뽑기
 
@@ -40,7 +109,8 @@ function renderTarot() {
   const her = ST.tarotDir === "me" ? "남자" : "여자", me = ST.tarotDir === "me" ? "여자" : "남자"; // 마음의 주인·받는 사람 — 설정 칸(남자·여자) 기준
   const dirBtn = (k, label) => `<button onclick="setTarotDir('${k}')" style="${(ST.tarotDir || "her") === k ? "border-color:var(--gold);color:var(--gold2);font-weight:700" : ""}">${label}</button>`;
   const head = `<div class="chips" style="justify-content:center;margin-bottom:12px"><span style="color:var(--sub);font-size:13px">누구의 마음을 볼까요?</span>
-    ${dirBtn("her", "여자의 마음 (남자가 뽑을 때)")}${dirBtn("me", "남자의 마음 (여자가 뽑을 때)")}</div>`;
+    ${dirBtn("her", "여자의 마음 (남자가 뽑을 때)")}${dirBtn("me", "남자의 마음 (여자가 뽑을 때)")}${dirBtn("yn", "❓ 예/아니오 한 장")}</div>`;
+  if (ST.tarotDir === "yn") return renderTarotYN(head);
   if (!ST.tarot) {
     $("tarotBody").innerHTML = head + `<div class="card gold" style="text-align:center"><div class="sec-t" style="justify-content:center">${her}의 마음 — 타로 3장</div>
       <div style="color:var(--sub);margin:6px 0 14px">마음속으로 ${her}를 떠올리고 카드를 뽑으세요. 과거 · 현재 · 미래 세 장으로 ${me}를 향한 마음을 읽습니다.</div>
@@ -57,10 +127,31 @@ function renderTarot() {
     ${cards.map(c => `<div class="card ${c.tone > 0 ? "gold" : ""}" style="text-align:center">
       <div style="font-size:12px;color:var(--sub)">${TAROT_POS[c.k]}</div>
       <div style="font-size:46px;margin:8px 0;${c.rev ? "transform:rotate(180deg)" : ""}">${c.t[3]}</div>
-      <b style="font-family:var(--serif);font-size:18px">${c.t[0]}. ${c.t[1]}</b><div style="font-size:12px;color:var(--sub)">${c.t[2]} · ${c.rev ? "역방향" : "정방향"}</div>
+      <b style="font-family:var(--serif);font-size:18px">${tarotName(c.t)}</b><div style="font-size:12px;color:var(--sub)">${c.t[2]} · ${c.rev ? "역방향" : "정방향"}</div>
       <div class="reason" style="text-align:left;margin-top:10px">${esc(c.text)}</div></div>`).join("")}
   </div>
   <div class="card"><div class="sec-t">종합 — ${me}를 향한 ${her}의 마음</div><div class="reason">${esc(verdict)}</div>
     <div style="margin-top:12px;text-align:center"><button onclick="drawTarot()">🔄 다시 뽑기</button></div>
     <div style="font-size:12px;color:var(--sub);margin-top:8px">타로는 마음을 돌아보는 재미용 점입니다. 실제 마음은 대화로 확인하세요.</div></div>`;
+}
+
+// 예/아니오 한 장 — 전문 타로 사이트의 기본 메뉴. 질문 하나를 떠올리고 한 장으로 답한다(톤 1 예 · 0 조건부 · -1 아니오)
+function renderTarotYN(head) {
+  if (!ST.tarot || ST.tarot.length !== 1) {
+    $("tarotBody").innerHTML = head + `<div class="card gold" style="text-align:center"><div class="sec-t" style="justify-content:center">예/아니오 — 타로 한 장</div>
+      <div style="color:var(--sub);margin:6px 0 14px">"연락이 올까?", "이번 주에 만날까?"처럼 예·아니오로 답할 수 있는 질문 하나를 마음속으로 떠올리고 한 장을 뽑으세요. 78장 덱에서 뽑습니다.</div>
+      <button onclick="drawTarot()" style="font-size:16px;padding:10px 22px">🃏 한 장 뽑기</button></div>`;
+    return;
+  }
+  const c = ST.tarot[0], t = TAROT[c.i], tone = c.rev ? t[7] : t[6];
+  const ans = tone > 0 ? ["예", "var(--good)", "흐름이 당신 편입니다. 망설이지 말고 움직여도 좋습니다."]
+    : tone < 0 ? ["아니오", "var(--bad)", "지금은 기다리거나 방향을 바꾸는 편이 낫습니다. 때를 다시 보세요."]
+    : ["조건부", "var(--sub)", "아직 정해지지 않았습니다. 당신이 어떻게 하느냐에 따라 답이 달라집니다."];
+  $("tarotBody").innerHTML = head + `<div class="card gold" style="text-align:center">
+    <div style="font-size:54px;margin:6px 0;${c.rev ? "transform:rotate(180deg)" : ""}">${t[3]}</div>
+    <b style="font-family:var(--serif);font-size:18px">${tarotName(t)}</b><div style="font-size:12px;color:var(--sub)">${t[2]} · ${c.rev ? "역방향" : "정방향"}</div>
+    <div style="font-size:30px;font-weight:800;margin:12px 0;color:${ans[1]}">${ans[0]}</div>
+    <div class="reason" style="text-align:left">${esc(t[c.rev ? 5 : 4])}<div class="rx" style="margin-top:6px">${ans[2]}</div></div>
+    <div style="margin-top:12px"><button onclick="drawTarot()">🔄 다른 질문으로 다시 뽑기</button></div>
+    <div style="font-size:12px;color:var(--sub);margin-top:8px">같은 질문을 여러 번 뽑으면 답이 흐려집니다. 질문 하나에 한 번만 뽑는 것이 타로의 원칙입니다.</div></div>`;
 }

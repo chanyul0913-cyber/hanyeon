@@ -20,7 +20,7 @@
 | `js/western.js` | 서양 점성술: synastry + 트랜짓 일별 궁합(`dailyWestSync`) + 합궁·로또 판정(`lottoOf`·`westMoney`) + **투자 트랜짓**(`investSync` — 금성·목성·토성·명왕성, 정확한 각일수록 강하게 가중 + 달 `moon.mood` 시장 심리), planetPositions 공용화·캐시. 명왕성은 16일 격자 보간(`plutoElon` — 정밀 계산 40ms→캐시, 오차 0.05° 이내를 selftest가 대조). astronomy-engine 있을 때만 | |
 | `js/luck.js` | 재물·애정운 탭 (두 사람 12개월 월운 ★, 계산은 engine.js `monthlyLuck`) | |
 | `js/tojeong.js` | 토정비결 탭 (144괘 원문·풀이 데이터, 괘 계산은 engine.js `tojeong`) | |
-| `js/tarot.js` | 타로 탭 (메이저 아르카나 22장, 그녀의 마음 3장 뽑기) | |
+| `js/tarot.js` | 타로 탭 (78장 덱 — 메이저 22 + 마이너 56(`TAROT_SUITS`를 `TAROT`에 이어 붙임, 이름 표시는 `tarotName`), 그녀·그의 마음 3장 + 예/아니오 한 장(`renderTarotYN`)) | |
 | `js/shinjeom.js` | 신점 탭 (오방기 뽑기 — 전체운 2깃발 + 월별 12깃발, 월운에 따라 가중) | |
 | `js/consult.js` | 운세 상담 탭 (사람·날짜 선택 → 종합·심리·애정·연애·타로·재물·**주식**·건강·직업·주간·년간 11메뉴 아코디언 — engine.js `personDay` 등으로 계산, 날짜 clamp 1900~2100). 타로(타로운세 3장·이별 5장)는 tarot.js `drawTarotCards`(randN 난수)로 메뉴 열기·다시 뽑기·조건 변경 때마다 새로 섞고, 같은 조건의 다시 그리기에는 패 유지(`tarotSpread`). 종합에는 **십신 조합 해석**(천간·지지 십신 범주 15쌍 `COMBO` — 키는 ORDER 정렬 순서와 같아야 맞음), 주식운세는 `stockDay`(사주 재물×3+금성+느린 행성 배경(목성·토성·명왕성 합계를 ±4로 제한 — 한 각에 몇 달~몇 년 머물러 매일 같은 쪽으로 쏠리는 것 방지)+달 심리×1.5+판단 컨디션×1.5, 현물·파생 점수도 느린 행성은 ±2 이내, 임계 `STOCK_TH`·`SPOT_TH`·`DERIV_TH` 5,840일 분포 보정) + 7일 매매 타이밍 표, 이별·재회는 고른 날짜 기준(`breakupAnalysis` 4번째 인자 asOf), 년 운세는 **연간 리포트**(강약×세운·내년 비교·일지 충 달·12개월 표). 연애운세는 공통 속궁합(dailySync) + 고른 사람(나)·상대 각자의 personDay(이성 기운일·일지 합충·도화)를 함께 보여 남녀 결과가 달라야 한다 | |
 | `js/selftest.js` | 자가 점검 (`await selfTest()` 콘솔) | |
