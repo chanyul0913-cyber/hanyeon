@@ -119,12 +119,21 @@ function fillForms() {
 }
 
 // ---------- 공유 링크 ----------
+async function copyText(url, msg) {
+  try { await navigator.clipboard.writeText(url); alert(msg); }
+  catch { prompt("아래 링크를 복사해 보내세요:", url); }
+}
+// 기본 주소만 — 받은 사람에게는 빈 설정 창이 보인다
+async function shareSite() {
+  $("modalShare").hidden = true;
+  await copyText(location.origin + location.pathname, "사이트 주소만 복사했습니다.\n두 사람의 이름과 생년월일은 들어 있지 않습니다.");
+}
 async function shareLink() {
+  $("modalShare").hidden = true;
   if (!ST.profiles) { alert("먼저 설정에서 두 사람의 생년월일을 저장하세요."); return; }
   const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(ST.profiles)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  const url = location.href.split("#")[0] + "#d=" + b64;
-  try { await navigator.clipboard.writeText(url); alert("공유 링크를 복사했습니다.\n상대가 이 링크를 열면 생년월일이 자동으로 채워집니다."); }
-  catch { prompt("아래 링크를 복사해 보내세요:", url); }
+  const url = location.origin + location.pathname + "#d=" + b64;
+  await copyText(url, "두 사람의 정보가 든 링크를 복사했습니다.\n이 링크를 받은 사람은 누구나 이름과 생년월일을 볼 수 있으니 상대에게만 보내세요.");
 }
 function loadFromHash() {
   const m = location.hash.match(/#d=([A-Za-z0-9\-_]+)/);
@@ -156,7 +165,10 @@ function switchTab(name) {
 
 // ---------- 렌더링 ----------
 function renderAll(only) {
-  if (!ST.p1 || !ST.p2) { openSettings(); return; }
+  if (!ST.p1 || !ST.p2) { // 처음 온 사람이 설정 창을 닫아도 빈 화면만 남지 않게
+    $("homeToday").innerHTML = `<div class="card gold"><b>두 사람의 생년월일을 넣으면 시작합니다</b><p class="modal-note">오늘의 궁합·운세 상담·타로·토정비결 등을 볼 수 있습니다. 태어난 시간을 몰라도 됩니다. 입력한 정보는 이 기기에만 저장되고 밖으로 보내지 않습니다.</p><button type="button" class="primary" onclick="openSettings()">생년월일 넣기</button></div>`;
+    openSettings(); return;
+  }
   const t = today();
   ST.calYear = ST.calYear || t.getFullYear(); ST.fYear = ST.fYear || t.getFullYear(); ST.calMonth = ST.calMonth || (t.getMonth() + 1);
   // 보이는 탭만 그린다 — 다른 탭은 switchTab에서 열 때 그린다(첫 화면·저장·필터 속도)
@@ -276,7 +288,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
   $("btnSettings").onclick = openSettings;
-  $("btnShare").onclick = shareLink;
+  $("btnShare").onclick = () => { $("modalShare").hidden = false; };
   $("btnSaveProfile").onclick = saveFromForms;
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").hidden = true);
   // 모달 닫기 강화 — ESC 키·배경(어두운 오버레이) 클릭으로도 닫히게

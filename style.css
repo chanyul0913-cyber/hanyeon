@@ -218,3 +218,6 @@ main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 8px; }
 @media (prefers-reduced-motion: reduce) { .tcell { animation: none; } }
 button:disabled { opacity: .6; cursor: default; }
 :focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }
+/* 좁은 화면: 제목·단추 글자가 두 줄로 꺾이지 않게 */
+.brand b, .hd-btns button { white-space: nowrap; }
+@media (max-width: 480px) { .brand small { display: none; } }

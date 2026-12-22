@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 공개 파일에서 실제 이름·생년월일 제거
-- 캐시 버전: sw CACHE `hanyeon-v72` / index `?v` — engine 46 · app 45 · chart 26 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 36 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 2 · consult 32 · selftest 47 · style 12
+- 최신 커밋: `git log -1` 참고 — 공유할 때 주소만·정보 포함 고르기, 검색 노출 차단
+- 캐시 버전: sw CACHE `hanyeon-v73` / index `?v` — engine 46 · app 46 · chart 26 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 36 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 2 · consult 32 · selftest 47 · style 13
 
 ## 현재 위치
 
