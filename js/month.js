@@ -112,7 +112,7 @@ function buildMonth(key, p, isMale, t) {
   const [, ic, menu] = CONSULT_MENU.find(x => x[0] === key), title = asMonth(menu);
   ST.monthTop = [...best, ...worst].sort((a, b) => a.date - b.date).map(x => ({ date: x.date, key: `m-${key}-${x.k}`, title: `합연 ${ic} ${menu} ${x.k === "hi" ? "좋은 날" : "조심할 날"}`, desc: why(x, x.k === "hi" ? 1 : -1) })); // 달력에 넣기(transfer.js)
   return `<div class="card gold"><div class="sec-t">${title} — ${y}년 ${m}월 <small>${esc(p.name)}${key === "all" ? ` · ${mp.score}점 · ${mp.grade.label}` : ""}</small></div>
-    <div class="reason" style="border-left-color:var(--gold)"><b>좋은 날 ${hi.length}일 · 조심할 날 ${lo.length}일</b><div class="rx">${esc(T.ad[lv])}</div></div>
+    <div class="reason" style="border-left-color:var(--gold)"><b>좋은 날 ${hi.length}일 · 조심할 날 ${lo.length}일</b><div class="rx">${esc(T.ad[lv] + (SS_TIP[key] ? " " + SS_TIP[key][mp.sg] : ""))}</div></div>
     ${rows.map(x => x.s ? scoreRow(x) : `<div class="reason"><span class="rt">${esc(x.t)}</span><div class="rx">${esc(x.x)}</div></div>`).join("")}
     <div class="sec-t">하루하루 점수 <small>누르면 그날 풀이</small></div>
     <div class="cal mcal">${cal}</div>

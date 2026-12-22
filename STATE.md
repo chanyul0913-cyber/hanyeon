@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 오늘 탭에 '다가오는 좋은 날' 추가
-- 캐시 버전: sw CACHE `hanyeon-v81` / index `?v` — engine 49 · app 50 · chart 28 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 37 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 3 · month 3 · consult 33 · selftest 50 · style 16
+- 최신 커밋: `git log -1` 참고 — 상담 조언이 며칠씩 반복되던 것 개선
+- 캐시 버전: sw CACHE `hanyeon-v82` / index `?v` — engine 49 · app 50 · chart 28 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 37 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 3 · month 4 · consult 34 · selftest 50 · style 16
 
 ## 현재 위치
 
