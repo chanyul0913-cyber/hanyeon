@@ -5,6 +5,7 @@
 
 const CONSULT_MENU = [
   ["all", "🌟", "종합", "오늘 하루의 전반적인 운세에 대해 알려드립니다"],
+  ["nature", "🌱", "타고난 성격·대운", "성격과 마음씨, 마음을 여는 법, 10년 단위의 큰 운을 풀어 드립니다"],
   ["hours", "⏰", "시간대별 운세", "하루 12시진 중 좋은 시간과 조심할 시간을 알려드립니다"],
   ["mind", "🧠", "심리운세", "내 마음과 감정의 흐름을 알려드립니다"],
   ["love", "💗", "애정운세", "나의 사랑과 이성운을 알려드립니다"],
@@ -129,6 +130,7 @@ function goConsultToday() { initConsult(); ST.consult.date = ymdOf(today()); ST.
 // 풀이 줄만 얻기 — 월별 보기가 하루하루의 점수와 월주 풀이에 쓴다(심리·애정·건강·직업은 줄 점수의 합이 그날 점수)
 const consultRows = (key, p, isMale, t, pd, w) => buildConsult(key, p, isMale, t, pd, { w });
 function buildConsult(key, p, isMale, t, pd, only) {
+  if (key === "nature") return natureHTML(p, isMale);
   const tip = SS_TIP[key] ? " " + SS_TIP[key][pd.sg] : "";
   const wrap = only ? (_, r, rows) => rows : (a, r, rows, adv) => wrapCard(a, r, rows, adv + tip), month = ST.consult && ST.consult.mode === "month";
   const w = only ? only.w : westOf(t), whoIdx = p === ST.p1 ? 1 : 2, Y = t.getFullYear(), m = t.getMonth() + 1;

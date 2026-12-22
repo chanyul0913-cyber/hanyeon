@@ -40,6 +40,7 @@ function myeongbanCardHTML(p, gen) {
 }
 
 function renderMyeongban(targetId) {
+  if (!targetId) $("myeongbanNav").innerHTML = [[ST.p1, "m"], [ST.p2, "f"]].map(([p, k]) => `<button type="button" onclick="openConsultFrom('nature','${k}',ymdOf(today()))">${esc(p.name)} 성격·대운 풀이 ▸</button>`).join("");
   $(targetId || "myeongbanCards").innerHTML = myeongbanCardHTML(ST.p1, 1) + myeongbanCardHTML(ST.p2, 0); // 남자(1)·여자(0) — 양남음녀 대운 방향
   const cmp = $("myeongbanCompare");
   if (cmp) cmp.innerHTML = coupleSeriesHTML();

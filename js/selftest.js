@@ -217,6 +217,15 @@ async function selfTest() {
 
   // 24) 월별 보기 — 월주 풀이가 월운과 같은 계산인지, 문장이 달용으로 바뀌는지
   for (let m = 1; m <= 12; m++) { const a = personMonth(p1, 2027, m), b = monthlyLuck(p1, true, 2027, m); eq([a.dayGZ.hanja, a.sg, a.bg, a.wealth.raw].join(), [b.gz.hanja, b.sg, b.bg, b.wRaw].join(), `월주 풀이 ${m}월`); }
+  if (typeof natureHTML === "function") { // 타고난 성격·대운 — 빈 문장 없음, 사람마다 다름, 대운은 10년 간격
+    const seen = new Set();
+    for (let i = 0; i < 60; i++) {
+      const q = calcPerson({ name: "x", y: 1950 + i, m: i % 12 + 1, d: i % 28 + 1, cal: "solar", leap: false, h: i % 3 ? String(i % 24) : "", mi: 0 }), h = natureHTML(q, i % 2 === 0), D = daeunRead(q, i % 2 === 0);
+      eq(/undefined|NaN|null/.test(h), false, "타고난 성격 문장 " + i); seen.add(h.replace(/<details>[\s\S]*$/, ""));
+      eq(D.length > 6 && D.every((x, j) => !j || x.a - D[j - 1].a === 10), true, "대운 간격 " + i);
+    }
+    eq(seen.size, 60, "타고난 성격이 사람마다 다름");
+  }
   if (typeof scoreRow === "function") eq([0, 3, -3].map(s => (scoreRow({ t: "가", s, x: "나" }).match(/>([+-]?\d+)</) || [])[1] || "").join(), ",+3,-3", "0점 줄은 숫자 없음");
   if (typeof asYear === "function") { // 년 운세·새해 카드에 하루용 표현이 남지 않게
     [...Object.values(SS_DAY).map(x => x[2]), ...Object.values(REL_DAY)].forEach(s => eq(/오늘|하루|그날|이날|날[ .이에의을은]/.test(asYear(s)), false, "년 운세 문장: " + s));
