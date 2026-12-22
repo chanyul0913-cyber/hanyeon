@@ -49,6 +49,7 @@ function saveCurrentProfile() {
   const list = loadSavedList(), label = (ST.p1.name || "남자") + "·" + (ST.p2.name || "여자");
   const i = list.findIndex(x => x.label === label);
   const item = { id: i >= 0 ? list[i].id : "p" + Date.now().toString(36), label, prof1: ST.profiles[0], prof2: ST.profiles[1] };
+  if (i < 0 && list.length >= 8) { alert("커플은 8쌍까지 저장됩니다. 목록에서 하나를 지운 뒤 다시 저장하세요.\n지금 커플은 화면에는 그대로 보입니다."); return; } // 가장 오래된 커플이 말없이 사라지지 않게
   if (i >= 0) list[i] = item; else list.unshift(item);
   saveSavedList(list); renderSavedChips();
 }
@@ -74,7 +75,7 @@ function buildProfile(f) { // 폼 → profile 객체
   const mi = nohour ? 0 : (+f.mi.value || 0);
   return {
     name: f.name.value.trim() || (f === form1 ? "남자" : "여자"),
-    y: +f.y.value, m: +f.m.value, d: +f.d.value,
+    y: Math.trunc(+f.y.value), m: Math.trunc(+f.m.value), d: Math.trunc(+f.d.value),
     cal: f.cal.value, leap: f.leap.checked, h, mi
   };
 }
@@ -132,17 +133,21 @@ function loadFromHash() {
     const json = decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/"))));
     const arr = JSON.parse(json);
     if (Array.isArray(arr) && arr.length === 2) {
-      saveProfiles(arr);
+      const next = arr.map(cleanProfile), old = loadProfiles(); // 깨진 링크면 여기서 멈춘다 — 내 자료를 덮어쓰지 않게
+      const list = mergeData({ app: "hanyeon", list: [...(old ? [{ prof1: old[0], prof2: old[1] }] : []), { prof1: next[0], prof2: next[1] }], log: [] }, loadSavedList(), []).list;
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), kept = !old || same(old, next) || list.some(x => same([x.prof1, x.prof2], old));
       history.replaceState(null, "", location.pathname + location.search); // 생년월일이 주소창·방문 기록에 남지 않게 지움
+      if (!kept && !confirm("공유받은 커플을 열면 지금 보던 커플의 생년월일이 사라집니다(저장 목록에 없음). 계속할까요?")) return false;
+      saveSavedList(list); saveProfiles(next);
       return true;
     }
-  } catch {}
+  } catch { alert("공유 링크가 깨져 있어 열지 못했습니다. 지금 저장된 내용은 그대로입니다."); history.replaceState(null, "", location.pathname + location.search); }
   return false;
 }
 
 // ---------- 탭 ----------
 function switchTab(name) {
-  document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll(".tabbar button").forEach(b => { b.classList.toggle("on", b.dataset.tab === name); b.setAttribute("aria-current", b.dataset.tab === name ? "page" : "false"); });
   document.querySelectorAll("main .tab").forEach(t => t.hidden = t.id !== "tab-" + name);
   history.replaceState(null, "", "#" + name);
   ST.tab = name;
@@ -186,7 +191,7 @@ function renderHome() {
   else {
     let nx = null;
     for (let i = 1; i <= 30 && !nx; i++) { const dt = addDays(t, i), rs = dailySync(ST.p1, ST.p2, dt), ww = westOf(dt); if (rs.flags.herStrong || ww?.herStrong) nx = { i, rs, w: !!ww?.herStrong }; }
-    hapLine = nx ? `<span class="rank-row" onclick="openDayModal(${nx.rs.date})" style="display:inline-flex;border:0;padding:0">다음 합방합궁: <b style="margin:0 6px">${fmtYMD(nx.rs.date)}</b><span style="color:var(--sub);margin-right:6px">${nx.i}일 후</span>${peakBadge(false, nx.rs.flags.herStrong, nx.w)}</span>` : `<span style="color:var(--sub)">향후 30일 안에 합방합궁일이 없습니다.</span>`;
+    hapLine = nx ? `<span class="rank-row" role="button" tabindex="0" onclick="openDayModal(${nx.rs.date})" style="display:inline-flex;border:0;padding:0">다음 합방합궁: <b style="margin:0 6px">${fmtYMD(nx.rs.date)}</b><span style="color:var(--sub);margin-right:6px">${nx.i}일 후</span>${peakBadge(false, nx.rs.flags.herStrong, nx.w)}</span>` : `<span style="color:var(--sub)">향후 30일 안에 합방합궁일이 없습니다.</span>`;
   }
   $("homeToday").innerHTML = `<div class="card gold">
     <div class="sec-t">오늘의 궁합 <span class="today-date">${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")} (${dowK[t.getDay()]})</span></div>
@@ -209,7 +214,7 @@ function renderHome() {
   for (let i = 0; i < 60; i++) { list.push(dailySync(ST.p1, ST.p2, d)); d = addDays(d, 1); }
   const peaks = [...list].sort((a, b) => b.score - a.score).slice(0, 5);
   $("homePeak").innerHTML = `<div class="card"><div class="sec-t">다가올 특별한 날 TOP 5 <small>(향후 60일)</small></div>
-    ${peaks.map((x, i) => `<div class="rank-row" onclick="openDayModal(${x.date})"><span class="rk">${i + 1}</span><span class="today-ilju">${fmtYMD(x.date)}</span>
+    ${peaks.map((x, i) => `<div class="rank-row" role="button" tabindex="0" onclick="openDayModal(${x.date})"><span class="rk">${i + 1}</span><span class="today-ilju">${fmtYMD(x.date)}</span>
       <span class="today-date">${x.dayGZ.hanja}(${x.dayGZ.ilju})</span><span style="flex:1">${peakBadge(x.grade.k === "peak", x.flags.herStrong, westOf(new Date(Math.floor(x.date / 10000), Math.floor(x.date / 100) % 100 - 1, x.date % 100, 12))?.herStrong)}</span>
       <b style="font-family:var(--serif);font-size:16px">${x.score}</b></div>`).join("")}</div>`;
 
@@ -223,7 +228,7 @@ function renderHome() {
   const tag = o => (o.saju ? `<span class="badge b-charge">✿ 합궁</span>` : "") + (o.west ? `<span class="badge b-west">✿ 서양합궁</span>` : "");
   $("homeFlow").innerHTML = `<div class="card"><div class="sec-t">합방합궁 — 향후 30일</div>
     <div style="font-size:13px;margin-bottom:6px"><b style="color:var(--good)">✿ 합궁</b> ${days.filter(o => o.saju).length}일${hasW ? ` · <b style="color:#f39c3c">✿ 서양합궁</b> ${days.filter(o => o.west).length}일 · <b style="color:var(--gold2)">둘 다</b> ${both.length}일` : ""}</div>
-    ${pick.length ? pick.map(o => `<div class="rank-row" onclick="openDayModal(${o.x.date})"><span class="today-ilju">${fmtYMD(o.x.date)}</span><span class="today-date">${o.x.dayGZ.hanja}</span><span style="flex:1">${tag(o)}</span><b style="font-family:var(--serif);font-size:16px">${o.x.score}</b></div>`).join("") : '<div class="flow-item"><span class="fx">향후 30일 안에 합궁일이 없습니다.</span></div>'}</div>`;
+    ${pick.length ? pick.map(o => `<div class="rank-row" role="button" tabindex="0" onclick="openDayModal(${o.x.date})"><span class="today-ilju">${fmtYMD(o.x.date)}</span><span class="today-date">${o.x.dayGZ.hanja}</span><span style="flex:1">${tag(o)}</span><b style="font-family:var(--serif);font-size:16px">${o.x.score}</b></div>`).join("") : '<div class="flow-item"><span class="fx">향후 30일 안에 합궁일이 없습니다.</span></div>'}</div>`;
 }
 
 // ---------- 일별 상세 모달 ----------
@@ -239,7 +244,7 @@ function openDayModal(ymd) {
     <div class="reason"><span class="rt">서양 점수 ${w.score} · ☾ ${w.moon ? esc(w.moon.sign) : ""}</span><span class="rs">${peakBadge(false, false, w.herStrong)}</span></div>
     ${w.reasons.map(x => `<div class="reason"><span class="rt">${esc(x.t)}</span><span class="rs" style="color:${x.s >= 0 ? "var(--good)" : "var(--bad)"}">${x.s > 0 ? "+" : ""}${x.s}</span><div class="rx">${esc(x.x)}</div></div>`).join("")}` : "";
   $("dayDetail").innerHTML = `
-    <div class="modal-hd"><b>${ymdStr(ymd)} (${dowK[d.getDay()]}) — ${r.dayGZ.hanja}일 (${r.dayGZ.ilju})</b><button class="modal-x" data-close>✕</button></div>
+    <div class="modal-hd"><b>${ymdStr(ymd)} (${dowK[d.getDay()]}) — ${r.dayGZ.hanja}일 (${r.dayGZ.ilju})</b><button class="modal-x" data-close aria-label="닫기">✕</button></div>
     <div class="gauge-wrap" style="margin-bottom:12px">${gaugeSVG(r.score, r.grade.label)}<div class="gauge-label">${peakBadge(r.grade.k === "peak", r.flags.herStrong, w && w.herStrong, r.flags.danger)}${lottoBadge(L1, L2)}
       <table class="mini-tbl" style="margin-top:10px">
         <tr><td>남자에게 오는 기운</td><td>${esc(ss1.십신)} · ${esc(ss1.운성)}운</td></tr>
@@ -276,6 +281,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").hidden = true);
   // 모달 닫기 강화 — ESC 키·배경(어두운 오버레이) 클릭으로도 닫히게
   document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".modal:not([hidden])").forEach(m => m.hidden = true); });
+  // 줄·칸으로 만든 단추도 키보드(엔터·스페이스)로 눌리게
+  document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.getAttribute("role") === "button" && e.target.tagName !== "BUTTON") { e.preventDefault(); e.target.click(); } });
+  // 창이 열리면 초점을 창 안으로, 닫히면 원래 자리로
+  document.querySelectorAll(".modal").forEach(m => { let back = null; new MutationObserver(() => { if (!m.hidden) { back = document.activeElement; m.querySelector(".modal-x")?.focus(); } else if (back && back.isConnected) back.focus(); }).observe(m, { attributes: true, attributeFilter: ["hidden"] }); });
   document.querySelectorAll(".modal").forEach(m => m.onclick = e => { if (e.target === m) m.hidden = true; });
   ["form1", "form2"].forEach(id => { const f = $(id); f.nohour.onchange = () => { f.h.disabled = f.mi.disabled = f.nohour.checked; if (f.nohour.checked) { f.h.value = ""; } }; });
   document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));

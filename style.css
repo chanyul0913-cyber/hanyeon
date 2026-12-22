@@ -217,3 +217,4 @@ main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 8px; }
 @keyframes tflip { from { transform: rotateY(80deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .tcell { animation: none; } }
 button:disabled { opacity: .6; cursor: default; }
+:focus-visible { outline: 2px solid var(--gold2); outline-offset: 2px; }

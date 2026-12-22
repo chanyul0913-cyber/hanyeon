@@ -63,7 +63,7 @@ function renderConsult() {
   // 아코디언 — 열린 메뉴의 결과 카드를 그 메뉴 줄 바로 아래에 끼워 넣는다(맨 밑까지 내려갈 필요 없음)
   const menu = CONSULT_MENU.map(([k, ic, ti, de]) => {
     const open = ST.consult.open === k;
-    const row = `<div class="menu-row ${open ? "on" : ""}" id="consultRow-${k}" onclick="openConsult('${k}')">
+    const row = `<div class="menu-row ${open ? "on" : ""}" id="consultRow-${k}" aria-expanded="${open}" role="button" tabindex="0" onclick="openConsult('${k}')">
       <span class="mi">${ic}</span><span class="mt"><b>${ti}</b><small>${de}</small></span><span class="chev">${open ? "▲" : "▼"}</span></div>`;
     return row + (open ? `<div id="consultReading">${buildConsult(k, p, isMale, t, pd)}</div>` : "");
   }).join("");
@@ -72,6 +72,7 @@ function renderConsult() {
   if (ST.consult.scrollAfter) { // 메뉴 클릭 직후 — 클릭한 줄이 화면 위에 오도록 부드럽게 스크롤(결과가 바로 밑에 보임)
     ST.consult.scrollAfter = false;
     const el = document.getElementById("consultRow-" + ST.consult.open);
+    if (el) el.focus({ preventScroll: true }); // 다시 그려도 키보드 위치 유지
     if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 30);
   }
 }

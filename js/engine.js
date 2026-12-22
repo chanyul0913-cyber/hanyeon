@@ -97,6 +97,7 @@ function calcPerson(p) {
   if (!window.Solar || !window.Lunar) throw new Error("사주 계산 라이브러리(lunar.js)를 불러오지 못했습니다.");
   if (!(p.y >= 1900 && p.y <= 2100)) throw new Error("1900년~2100년 사이만 계산할 수 있습니다.");
   const known = p.h !== "";
+  if (known && !(+p.h >= 0 && +p.h <= 23 && +p.mi >= 0 && +p.mi <= 59)) throw new Error("시각은 0~23시, 0~59분으로 입력하세요.");
   let solar;
   try {
     solar = p.cal === "lunar"
