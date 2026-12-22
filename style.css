@@ -72,7 +72,9 @@ main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 8px; }
 /* ---------- 게이지 ---------- */
 .gauge-wrap { display: flex; gap: 18px; align-items: center; }
 .gauge { width: 128px; height: 128px; flex: none; }
-.gauge-label { flex: 1; }
+.gauge-label { flex: 1; min-width: 0; }
+/* 휴대폰: 점수판을 위로 올려 글이 화면 폭을 다 쓰게 — 옆에 두면 글자가 한 자씩 세로로 서거나 넘쳤다(2026-12-22) */
+@media (max-width: 480px) { .gauge-wrap { flex-direction: column; gap: 12px; } .gauge-wrap .gauge-label { flex: none; width: 100%; } .gauge-label .rank-row { flex-wrap: wrap; } }
 .score-big { font-family: var(--serif); font-size: 40px; font-weight: 900; color: var(--gold2); line-height: 1; }
 .grade-chip { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; margin-top: 6px; }
 .grade-peak { background: rgba(240,217,140,.16); color: var(--peak); border: 1px solid rgba(240,217,140,.4); }
@@ -108,6 +110,10 @@ main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 8px; }
 .day-cell .dc-score { font-family: var(--serif); font-weight: 900; font-size: 17px; margin-top: 1px; }
 .day-cell .dc-flow { font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .day-cell .dc-day { font-size: 10px; color: var(--sub); }
+/* 휴대폰: 좁은 칸에서 '✿ …'로 잘리지 않게 기호를 빼고 글자만(색으로 구분, 기호는 아래 설명에) */
+.day-cell .dc-date b { white-space: nowrap; }
+@media (max-width: 480px) { .day-cell { padding: 5px 3px 4px; } .day-cell .mk { display: none; } .day-cell .dc-flow { font-size: 9.5px; letter-spacing: -.8px; text-overflow: clip; } .day-cell .dc-date b { font-size: 9.5px; letter-spacing: -.5px; } .day-cell .star { right: 2px; } }
+@media (max-width: 340px) { .day-cell .dc-flow { font-size: 8px; } }
 .day-cell .star { position: absolute; top: 4px; right: 6px; font-size: 11px; }
 .luck-m small { color: var(--sub); } .luck-p { font-weight: 700; margin-top: 6px; color: var(--gold2); font-size: 13px; } .luck-m .rx { margin-top: 3px; } .luck-m .rx b { color: var(--ink); }
 .best-tbl button { font-size: 13px; padding: 5px 8px; white-space: nowrap; } .best-tbl small { display: block; font-size: 11px; color: var(--sub); margin-top: 2px; }

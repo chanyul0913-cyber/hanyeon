@@ -490,8 +490,7 @@ function buildConsult(key, p, isMale, t, pd, only) {
     if (warnM.length) rows.push({ t: "조심할 달(일지 충)", s: -2, x: `${warnM.join("·")} — 생활·관계가 흔들리기 쉬운 달, 큰 결정은 피하기` });
     const star = n => "★".repeat(n) + "☆".repeat(5 - n);
     const table = `<div class="card"><div class="sec-t">${Y}년 월별 리포트 <small>(절기 기준 월운 · 재물·애정 ★5)</small></div>
-      <table class="mini-tbl" style="width:100%;font-size:12.5px"><tr><td><b>월</b></td><td><b>월주·십신</b></td><td><b>재물</b></td><td><b>애정</b></td><td><b>표시</b></td></tr>
-      ${months.map(x2 => `<tr><td>${x2.m}월</td><td>${x2.gz.hanja} · ${x2.sg}</td><td style="color:var(--gold2)">${star(x2.wealth)}</td><td style="color:#e88aa6">${star(x2.love)}</td><td style="color:var(--sub)">${esc([...new Set([...x2.wTags, ...x2.lTags])].join(" · "))}</td></tr>`).join("")}</table></div>`;
+      ${months.map(x2 => `<div class="reason luck-m"><b>${x2.m}월</b> <small>${x2.gz.hanja} · ${x2.sg}</small><div class="rx"><b>재물</b> <span style="color:var(--gold2)">${star(x2.wealth)}</span> &nbsp;<b>애정</b> <span style="color:#e88aa6">${star(x2.love)}</span></div><div class="rx">${esc(luckText([...new Set([...x2.wTags, ...x2.lTags])]))}</div></div>`).join("")}</div>`;
     return wrap(title, {}, rows, `${yrN === "올해" ? "올해는" : yrN + "은"} '${toneWord(ySs)}'의 기운이 큰 물결입니다. 좋은 달에 중요한 일을 배치하고, ${yRel === "충" ? "년지 충의 해라 변동을 계획적으로 받아들이세요." : "흐름이 꺾이는 달(일지 충월)만 피하면 무난합니다."}`) + table;
   }
   return "";
@@ -534,7 +533,7 @@ function stockWeekHTML(p, t0, total0) {
   const best = Math.max(...days.map(x => x.total)), worst = Math.min(...days.map(x => x.total));
   const label = n => n >= STOCK_TH[0] ? "적극" : n >= STOCK_TH[1] ? "분할" : n >= STOCK_TH[2] ? "관망" : n >= STOCK_TH[3] ? "조심" : "현금";
   return `<div class="sec-t">7일 매매 타이밍 <small>(고른 날부터 · 같은 기준 점수)</small></div>
-    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px">${days.map(x => `<div style="padding:6px 2px;border-radius:8px;border:1px solid ${x.total === best ? "var(--gold)" : x.total === worst ? "rgba(255,90,90,.6)" : "var(--line2)"}"><div style="color:var(--sub)">${fmtYMD(x.d)}</div><b style="font-size:15px;color:${x.total === best ? "var(--gold2)" : x.total === worst ? "var(--bad)" : "var(--ink)"}">${x.total}</b><div>${label(x.total)}</div></div>`).join("")}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:4px;text-align:center;font-size:12px">${days.map(x => `<div style="padding:6px 2px;border-radius:8px;border:1px solid ${x.total === best ? "var(--gold)" : x.total === worst ? "rgba(255,90,90,.6)" : "var(--line2)"}"><div style="color:var(--sub)">${fmtYMD(x.d)}</div><b style="font-size:15px;color:${x.total === best ? "var(--gold2)" : x.total === worst ? "var(--bad)" : "var(--ink)"}">${x.total}</b><div>${label(x.total)}</div></div>`).join("")}</div>
     <div style="font-size:12px;color:var(--sub);margin-top:4px">금테 = 7일 중 기운이 가장 좋은 날 · 붉은 테 = 가장 조심할 날</div>`;
 }
 

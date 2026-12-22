@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 상담 제목 점수와 조언이 어긋나던 것 수정
-- 캐시 버전: sw CACHE `hanyeon-v84` / index `?v` — engine 49 · app 50 · chart 28 · couple 26 · daily 37 · western 43 · luck 23 · tojeong 37 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 3 · month 4 · consult 35 · selftest 50 · style 17
+- 최신 커밋: `git log -1` 참고 — 좁은 휴대폰 화면에서 잘리거나 세로로 서던 글자 수정
+- 캐시 버전: sw CACHE `hanyeon-v85` / index `?v` — engine 49 · app 50 · chart 28 · couple 26 · daily 38 · western 43 · luck 23 · tojeong 37 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 3 · month 4 · consult 36 · selftest 50 · style 18
 
 ## 현재 위치
 
