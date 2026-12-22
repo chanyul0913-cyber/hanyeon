@@ -215,6 +215,13 @@ async function selfTest() {
   eq(jan("0"), jan("1"), "1월 1일 0시 대운 나이");
   if (window.Astronomy) eq(["17", "19"].map(h => calcPerson({ name: "x", y: 2018, m: 11, d: 22, cal: "solar", leap: false, h, mi: 0 }).zodiac.name).join(), "전갈자리,사수자리", "별자리 경계");
 
+  // 24) 월별 보기 — 월주 풀이가 월운과 같은 계산인지, 문장이 달용으로 바뀌는지
+  for (let m = 1; m <= 12; m++) { const a = personMonth(p1, 2027, m), b = monthlyLuck(p1, true, 2027, m); eq([a.dayGZ.hanja, a.sg, a.bg, a.wealth.raw].join(), [b.gz.hanja, b.sg, b.bg, b.wRaw].join(), `월주 풀이 ${m}월`); }
+  if (typeof asMonth === "function") {
+    eq(monthDates(new Date(2028, 1, 9, 12)).length, 29, "윤년 2월 날수");
+    eq(asMonth("오늘은 말이 날카로워지는 날, 용신일 · 일지"), "이달은 말이 날카로워지는 달, 용신월 · 일지", "달용 문장");
+  }
+
   // 분포 요약(참고용)
   const dist = { peak: 0, good: 0, normal: 0, care: 0, bad: 0 };
   d = new Date(2026, 10, 15, 12);

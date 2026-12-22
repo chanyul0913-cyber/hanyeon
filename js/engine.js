@@ -379,14 +379,16 @@ function monthlyLuck(p, isMale, y, m) {
 // 그날 간지가 한 사람의 사주와 맺는 관계를 십신·지지 관계·오행 유입·12운성·신살·재물로 요약한다.
 // 십신 톤 가중 + 지지 합충 + 용신 + 유입 + 신살 → 개인 하루 점수(0~100).
 const SS_TONE = { 정인: 2, 편인: 1, 식신: 2, 상관: 1, 정재: 2, 편재: 1, 정관: 2, 편관: -1, 비견: 0, 겁재: -1 };
-function personDay(p, date) {
-  const d = getDayGZ(date);
+const personDay = (p, date) => ({ date: ymdOf(date), ...gzLuck(p, getDayGZ(date), "일") });
+// 그 달 월주(절기 기준, 15일의 월건)로 같은 계산 — 운세 상담 월별 보기
+function personMonth(p, y, m) { const g = getMonthGZ(y, m); return gzLuck(p, { ...g, oh: GAN_OH[g.gan], jiOh: JI_OH[g.ji] }, "월"); }
+function gzLuck(p, d, unit) {
   const sg = shiShen(p.dmGan, d.gan), bg = shiShen(p.dmGan, JI_MAIN[d.ji]); // 천간·지지 본기 십신
   const rel = zaRel(JI_K[p.dmJi], JI_K[d.ji]);
   const inflow = d.oh === p.dmOh ? 0 : OH_GEN[d.oh] === p.dmOh ? 1 : OH_KEUK[d.oh] === p.dmOh ? -1 : OH_GEN[p.dmOh] === d.oh ? 2 : 0;
   const ws = woonseong(p.dmGan, d.ji);
   const ss = shinsalOf(p.dmGan, p.dmJi, d.ji);
-  const wealth = wealthRaw(p, d.gan, d.ji, "일");
+  const wealth = wealthRaw(p, d.gan, d.ji, unit);
   let score = 50 + SS_TONE[sg] + SS_TONE[bg] / 2
     + (rel === "육합" ? 8 : rel === "삼합" ? 5 : rel === "충" || rel === "원진" ? -6 : rel === "형" ? -5 : rel === "파" || rel === "해" ? -3 : 0)
     + (d.oh === p.yongsin ? 6 : 0) + (inflow === 1 ? 4 : inflow === -1 ? -4 : 0)
@@ -398,7 +400,7 @@ function personDay(p, date) {
     : score >= 52 ? { k: "normal", label: "무난" }
     : score >= 38 ? { k: "care", label: "조심" }
     : { k: "bad", label: "긴장" };
-  return { date: ymdOf(date), dayGZ: d, sg, bg, rel, inflow, ws, ss, wealth, score, grade };
+  return { dayGZ: d, sg, bg, rel, inflow, ws, ss, wealth, score, grade };
 }
 
 // ---------- 시간대별 운세 ----------

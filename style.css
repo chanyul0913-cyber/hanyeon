@@ -109,6 +109,10 @@ main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 8px; }
 .day-cell .dc-flow { font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .day-cell .dc-day { font-size: 10px; color: var(--sub); }
 .day-cell .star { position: absolute; top: 4px; right: 6px; font-size: 11px; }
+.mcal .day-cell { min-height: 54px; padding: 4px 5px; } .mcal .dc-score { font-size: 15px; }
+.mcal .m-now { border: 2px solid var(--gold); } .mcal .dc-flow { font-size: 10px; letter-spacing: -.5px; }
+.m-hi { background: rgba(95,185,138,.14); border-color: rgba(95,185,138,.45); } .m-hi .dc-score, .m-hi .dc-flow { color: var(--good); }
+.m-lo { background: rgba(255,90,90,.10); border-color: rgba(255,90,90,.40); } .m-lo .dc-score, .m-lo .dc-flow { color: var(--bad); }
 .d-peak { background: linear-gradient(160deg, rgba(240,196,70,.32), rgba(240,196,70,.10)); border-color: rgba(240,196,70,.9); box-shadow: 0 0 0 1px rgba(240,196,70,.35) inset; }
 .d-good { background: linear-gradient(160deg, rgba(95,185,138,.12), rgba(95,185,138,.02)); border-color: rgba(95,185,138,.35); }
 .d-west { background: linear-gradient(160deg, rgba(243,156,60,.14), rgba(243,156,60,.03)); border-color: rgba(243,156,60,.45); }

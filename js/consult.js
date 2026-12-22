@@ -49,26 +49,30 @@ function renderConsult() {
   const t = consultDate(); // 선택한 날짜(기본 오늘)
   const pd = personDay(p, t);
   const chip = (k, label) => `<button onclick="setConsultWho('${k}')" style="${who === k ? "border-color:var(--gold);color:var(--gold2);font-weight:700" : ""}">${label}</button>`;
-  const todayN = ymdOf(today()), isToday = ST.consult.date === todayN;
+  const todayN = ymdOf(today()), month = ST.consult.mode === "month", ym = Math.floor(ST.consult.date / 100), isToday = month ? ym === Math.floor(todayN / 100) : ST.consult.date === todayN;
+  const when = month ? `${Math.floor(ym / 100)}년 ${ym % 100}월` : fmtYMD(ST.consult.date), onCss = "border-color:var(--gold);color:var(--gold2);font-weight:700";
+  const modeBtn = (k, label) => `<button onclick="setConsultMode('${k}')" aria-pressed="${month === (k === "month")}" style="flex:1;${month === (k === "month") ? onCss : ""}">${label}</button>`;
+  const chipM = n => { const d = new Date(today().getFullYear(), today().getMonth() + n, 1, 12), v = d.getFullYear() * 100 + d.getMonth() + 1; return `<button style="font-size:12px;padding:3px 8px;${v === ym ? onCss : ""}" onclick="setConsultMonth(${v})">${n === 0 ? "이번 달" : (d.getFullYear() !== today().getFullYear() ? d.getFullYear() % 100 + "년 " : "") + (d.getMonth() + 1) + "월"}</button>`; };
   const chipD = n => { const on = ST.consult.date === ymdOf(addDays(today(), n)); return `<button style="font-size:12px;padding:3px 8px;${on ? "border-color:var(--gold);color:var(--gold2);font-weight:700" : ""}" onclick="setConsultDate(${n})">${n === 0 ? "오늘" : n > 0 ? n + "일 후" : (-n) + "일 전"}</button>`; };
   const head = `<div class="card gold"><div class="sec-t">운세 상담<span style="flex:1"></span><button onclick="closeConsult()" style="font-size:12px;padding:4px 10px">상담 종료</button></div>
-    <div class="daily-head" style="margin:0 0 8px"><button onclick="shiftConsultDate(-1)" title="하루 전">◀</button>
-      <div class="today-ilju" style="font-size:18px">${fmtYMD(ST.consult.date)}</div>
-      <button onclick="shiftConsultDate(1)" title="하루 후">▶</button>
-      ${isToday ? "" : `<button onclick="goConsultToday()" style="font-size:12px;padding:4px 10px">오늘로</button>`}</div>
-    <div class="reason" style="border-left-color:var(--gold)"><b>${esc(josa(p.name, "과", "와"))}</b> 운세 상담이 시작되었어요 — 날짜를 고르고 아래 메뉴를 누르면 <b>그 날의 운세</b>가 펼쳐집니다. <div class="rx">모든 운세는 ${esc(p.name)}의 사주(일주 ${p.dmHanja})와 선택 날짜(${fmtYMD(ST.consult.date)})의 간지·트랜짓으로 계산합니다.</div></div>
+    <div style="display:flex;gap:8px;margin:0 0 10px">${modeBtn("day", "일별로 보기")}${modeBtn("month", "월별로 보기")}</div>
+    <div class="daily-head" style="margin:0 0 8px"><button onclick="shiftConsultDate(-1)" title="${month ? "한 달 전" : "하루 전"}">◀</button>
+      <div class="today-ilju" style="font-size:18px">${when}</div>
+      <button onclick="shiftConsultDate(1)" title="${month ? "한 달 후" : "하루 후"}">▶</button>
+      ${isToday ? "" : `<button onclick="goConsultToday()" style="font-size:12px;padding:4px 10px">${month ? "이번 달로" : "오늘로"}</button>`}</div>
+    <div class="reason" style="border-left-color:var(--gold)"><b>${esc(josa(p.name, "과", "와"))}</b> 운세 상담이 시작되었어요 — ${month ? "달" : "날짜"}${month ? "을" : "를"} 고르고 아래 메뉴를 누르면 <b>${month ? "그 달의 운세" : "그 날의 운세"}</b>가 펼쳐집니다. <div class="rx">모든 운세는 ${esc(p.name)}의 사주(일주 ${p.dmHanja})와 ${month ? "선택한 달" : "선택 날짜"}(${when})의 간지·트랜짓으로 계산합니다.</div></div>
     <div class="chips" style="margin-top:10px"><span style="color:var(--sub);font-size:12.5px;align-self:center">누구의 운세?</span> ${chip("m", `남자 · ${esc(ST.p1.name)}`)} ${chip("f", `여자 · ${esc(ST.p2.name)}`)}</div>
-    <div class="chips" style="margin-top:8px">${[-7, -6, -5, -4, -3, -2, -1].map(chipD).join("")}${chipD(0)}${[1, 2, 3, 4, 5, 6, 7].map(chipD).join("")}</div></div>`;
+    <div class="chips" style="margin-top:8px">${month ? [-3, -2, -1, 0, 1, 2, 3, 4, 5, 6].map(chipM).join("") : [-7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7].map(chipD).join("")}</div></div>`;
 
   // 아코디언 — 열린 메뉴의 결과 카드를 그 메뉴 줄 바로 아래에 끼워 넣는다(맨 밑까지 내려갈 필요 없음)
   const menu = CONSULT_MENU.map(([k, ic, ti, de]) => {
     const open = ST.consult.open === k;
     const row = `<div class="menu-row ${open ? "on" : ""}" id="consultRow-${k}" aria-expanded="${open}" role="button" tabindex="0" onclick="openConsult('${k}')">
-      <span class="mi">${ic}</span><span class="mt"><b>${ti}</b><small>${de}</small></span><span class="chev">${open ? "▲" : "▼"}</span></div>`;
-    return row + (open ? `<div id="consultReading">${buildConsult(k, p, isMale, t, pd)}</div>` : "");
+      <span class="mi">${ic}</span><span class="mt"><b>${month && k === "week" ? "주별 운세" : ti}</b><small>${month && k === "week" ? "이달의 주마다 흐름을 비교해 드립니다" : month && k !== "year" ? asMonth(de) : de}</small></span><span class="chev">${open ? "▲" : "▼"}</span></div>`;
+    return row + (open ? `<div id="consultReading">${month && (MONTH_TOPIC[k] || k === "hours" || k === "week") ? buildMonth(k, p, isMale, t) : buildConsult(k, p, isMale, t, pd)}</div>` : "");
   }).join("");
 
-  $("consultBody").innerHTML = head + `<div>${menu}</div>` + (ST.consult.open ? "" : `<div class="card" style="text-align:center;color:var(--sub);font-size:13px">메뉴를 누르면 <b>${fmtYMD(ST.consult.date)}</b> ${esc(p.name)}의 운세가 바로 아래 펼쳐집니다.</div>`);
+  $("consultBody").innerHTML = head + `<div>${menu}</div>` + (ST.consult.open ? "" : `<div class="card" style="text-align:center;color:var(--sub);font-size:13px">메뉴를 누르면 <b>${when}</b> ${esc(p.name)}의 운세가 바로 아래 펼쳐집니다.</div>`);
   if (ST.consult.scrollAfter) { // 메뉴 클릭 직후 — 클릭한 줄이 화면 위에 오도록 부드럽게 스크롤(결과가 바로 밑에 보임)
     ST.consult.scrollAfter = false;
     const el = document.getElementById("consultRow-" + ST.consult.open);
@@ -96,8 +100,13 @@ function setBreakupWho(k) { if (!ST.breakup) ST.breakup = { date: null, who: nul
 function redrawBreakupTarot() { if (ST.breakup) ST.breakup.tarot = null; renderConsult(); }
 // 날짜 선택 — 칩(오늘 기준 ±7일)과 하루 이동. lunar.js 안전 범위(1900~2100)로 clamp
 function setConsultDate(n) { initConsult(); ST.consult.date = ymdOf(addDays(today(), n)); ST.consult.scrollAfter = ST.consult.open !== null; renderConsult(); }
+// 월별 보기 — 달은 따로 기억하지 않고 고른 날짜의 달을 쓴다(날짜가 바뀔 때 checkDay가 함께 옮겨 줌)
+function setConsultMode(k) { initConsult(); ST.consult.mode = k; ST.consult.scrollAfter = ST.consult.open !== null; renderConsult(); }
+function setConsultMonth(ym) { initConsult(); const n = ymdOf(today()); if (ym < 190001 || ym > 210012) return; ST.consult.date = ym === Math.floor(n / 100) ? n : ym * 100 + 1; ST.consult.scrollAfter = ST.consult.open !== null; renderConsult(); }
+function openConsultDay(ymd) { initConsult(); ST.consult.mode = "day"; ST.consult.date = ymd; ST.consult.scrollAfter = ST.consult.open !== null; renderConsult(); }
 function shiftConsultDate(dir) {
   initConsult();
+  if (ST.consult.mode === "month") { const c = ST.consult.date, d = new Date(Math.floor(c / 10000), Math.floor(c / 100) % 100 - 1 + dir, 1, 12); return setConsultMonth(d.getFullYear() * 100 + d.getMonth() + 1); }
   let y = Math.floor(ST.consult.date / 10000), m2 = Math.floor(ST.consult.date / 100) % 100, d2 = ST.consult.date % 100;
   const dt = new Date(y, m2 - 1, d2 + dir, 12);
   const n = ymdOf(dt);
@@ -106,8 +115,11 @@ function shiftConsultDate(dir) {
 }
 function goConsultToday() { initConsult(); ST.consult.date = ymdOf(today()); ST.consult.scrollAfter = ST.consult.open !== null; renderConsult(); }
 
-function buildConsult(key, p, isMale, t, pd) {
-  const w = westOf(t), whoIdx = p === ST.p1 ? 1 : 2, Y = t.getFullYear(), m = t.getMonth() + 1;
+// 풀이 줄만 얻기 — 월별 보기가 하루하루의 점수와 월주 풀이에 쓴다(심리·애정·건강·직업은 줄 점수의 합이 그날 점수)
+const consultRows = (key, p, isMale, t, pd, w) => buildConsult(key, p, isMale, t, pd, { w });
+function buildConsult(key, p, isMale, t, pd, only) {
+  const wrap = only ? (_, r, rows) => rows : wrapCard, month = ST.consult && ST.consult.mode === "month";
+  const w = only ? only.w : westOf(t), whoIdx = p === ST.p1 ? 1 : 2, Y = t.getFullYear(), m = t.getMonth() + 1;
   const advice = { peak: "기운이 가장 잘 열린 날입니다. 하고 싶었던 만남·말·시작을 이날 하세요.", good: "부드럽게 흐르는 날. 평소 하던 일을 조금 더 밀어붙여도 좋습니다.", normal: "무난한 날입니다. 특별한 기대 없이 리듬을 지키면 충분합니다.", care: "조금 조심스러운 날. 중요한 결정과 예민한 대화는 하루 미루는 것이 유리합니다.", bad: "긴장이 쉽게 생기는 날입니다. 쉬어가고 말을 아끼면 부딪힘을 피합니다." }[pd.grade.k];
   let title = "", rows = [];
   if (key === "hours") return hoursHTML(p, isMale, t);
@@ -335,19 +347,19 @@ function buildConsult(key, p, isMale, t, pd) {
   }
 
   if (key === "tarot") {
-    title = "타로운세 — 오늘의 카드 3장";
+    title = month ? `타로운세 — ${Y}년 ${m}월의 카드 3장` : "타로운세 — 오늘의 카드 3장";
     if (typeof TAROT === "undefined") return `<div class="card"><div class="sec-t">${title}</div><div class="reason">타로 데이터(tarot.js)를 불러오지 못했습니다.</div></div>`;
-    const pick = tarotSpread(ST.consult, `${pd.date}-${p.name}`, 3);
+    const pick = tarotSpread(ST.consult, `${month ? Math.floor(pd.date / 100) : pd.date}-${p.name}`, 3);
     const cards = pick.map(c => { const t2 = TAROT[c.i]; return { t: t2, rev: c.rev, tone: c.rev ? t2[7] : t2[6], text: c.rev ? t2[5] : t2[4] }; });
-    const POS = ["과거 — 그동안의 흐름", "현재 — 지금의 상태", "미래 — 앞으로의 방향"];
+    const POS = month ? ["초순 — 달의 시작", "중순 — 달의 중심", "하순 — 달의 마무리"] : ["과거 — 그동안의 흐름", "현재 — 지금의 상태", "미래 — 앞으로의 방향"];
     const sum = cards.reduce((s, c) => s + c.tone, 0) + cards[1].tone;
     const verdict = sum >= 3 ? "흐름이 분명히 좋습니다. 원하는 방향으로 과감히 가도 됩니다."
       : sum >= 1 ? "호조건이지만 한 군데 조심스러운 부분이 있습니다. 서두르지 마세요."
       : sum >= -1 ? "복잡하게 얽힌 하루입니다. 한 걸음 물러나 확인하고 움직이세요."
       : "지치기 쉬운 하루입니다. 결정과 다툼은 피하고 쉬어 가세요.";
     const cardHtml = cards.map((c, k) => `<div class="part"><div class="pt"><span>${POS[k]} <span class="pv">${tarotName(c.t)} · ${c.rev ? "역방향" : "정방향"}</span></span><span class="ps" style="color:${c.tone > 0 ? "var(--good)" : c.tone < 0 ? "var(--bad)" : "var(--sub)"}">${c.tone > 0 ? "긍정" : c.tone < 0 ? "주의" : "복합"}</span></div><div class="px" style="font-size:22px;text-align:center;margin:6px 0;${c.rev ? "transform:rotate(180deg)" : ""}">${c.t[3]}</div><div class="px">${esc(c.text)}</div></div>`).join("");
-    return `<div class="card gold"><div class="sec-t">${title} <small>${esc(p.name)} · ${String(pd.date).slice(4, 6)}/${String(pd.date).slice(6)}</small></div>${cardHtml}
-      <div class="reason"><b>종합</b> — ${esc(verdict)}</div>
+    return `<div class="card gold"><div class="sec-t">${title} <small>${esc(p.name)}${month ? "" : ` · ${String(pd.date).slice(4, 6)}/${String(pd.date).slice(6)}`}</small></div>${cardHtml}
+      <div class="reason"><b>종합</b> — ${esc(month ? asMonth(verdict) : verdict)}</div>
       <div style="margin-top:10px;text-align:center"><button onclick="redrawConsultTarot()">🔄 다시 뽑기</button></div>
       <div style="font-size:12px;color:var(--sub);margin-top:8px">재미용 점입니다. 메뉴를 열 때마다, 다시 뽑기를 누를 때마다 카드를 새로 섞습니다.</div></div>`;
   }
@@ -510,7 +522,7 @@ function stockWeekHTML(p, t0, total0) {
 function gradeRow(pd) {
   return [{ t: `종합 ${pd.score}점 — ${pd.grade.label}`, s: pd.score - 50, x: "십신 톤 + 지지 합충 + 용신·신살 + 오행 유입의 합산(0~100)" }];
 }
-function wrap(title, r, rows, advice) {
+function wrapCard(title, r, rows, advice) {
   return `<div class="card gold"><div class="sec-t">${title} <small>${r.date ? fmtYMD(r.date) + " · " : ""}${r.grade ? `${r.score}점 · ${r.grade.label}` : ""}</small></div>
     ${rows.map(x => scoreRow(x)).join("")}
     ${advice ? `<div class="sec-t">조언</div><div class="reason">${esc(advice)}</div>` : ""}</div>`;

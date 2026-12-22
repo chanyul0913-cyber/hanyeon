@@ -7,12 +7,12 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 새 버전 알림 추가, 오프라인 사용 실제 확인
-- 캐시 버전: sw CACHE `hanyeon-v78` / index `?v` — engine 48 · app 49 · chart 28 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 37 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 2 · consult 32 · selftest 49 · style 14
+- 최신 커밋: `git log -1` 참고 — 운세 상담 월별 보기 추가
+- 캐시 버전: sw CACHE `hanyeon-v79` / index `?v` — engine 49 · app 49 · chart 28 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 37 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 2 · month 1 · consult 33 · selftest 50 · style 15
 
 ## 현재 위치
 
-- 탭 10개 모두 안정: 오늘 / 운세 상담(아코디언 UX, 15메뉴 — 시간대별·택일·이별·재회·새 인연 시기·주식 포함) / 일별 궁합(사주+서양합궁+로또 통합 캘린더) / 재물·애정운 / 토정비결 / 신점(오방기·엽전점) / 타로 / 명반 / 궁합 분석 / 서양 점성술
+- 탭 10개 모두 안정: 오늘 / 운세 상담(아코디언 UX, 15메뉴 — 시간대별·택일·이별·재회·새 인연 시기·주식 포함, 일별·월별 전환) / 일별 궁합(사주+서양합궁+로또 통합 캘린더) / 재물·애정운 / 토정비결 / 신점(오방기·엽전점) / 타로 / 명반 / 궁합 분석 / 서양 점성술
 - 검증 상태: Node `selfTest()` ok:true · 브라우저 10탭 오류 0 · 로컬 휴대폰 폭(375) 10탭·상담 15메뉴·타로 7종 넘침 0(2026-12-22)
 - 사용자 실제 프로필은 각 브라우저 localStorage에 있음(저장소에 없음 — 개인정보 미포함)
 
