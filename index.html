@@ -14,7 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230b0f1a'/%3E%3Ctext x='32' y='42' font-size='34' text-anchor='middle' fill='%23d4af37'%3E合%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j" crossorigin="anonymous" referrerpolicy="no-referrer" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -127,6 +127,9 @@
   </footer>
 </div>
 
+<!-- 새 버전 알림 -->
+<div id="newVer" role="status" hidden><span>새 버전이 나왔습니다.</span><button type="button" class="primary" onclick="location.reload()">지금 바꾸기</button><button type="button" onclick="this.parentElement.hidden = true" aria-label="알림 닫기">나중에</button></div>
+
 <!-- 설정 모달 -->
 <div id="modalSettings" class="modal" role="dialog" aria-modal="true" aria-label="생년월일 설정" hidden>
   <div class="modal-card">
@@ -180,7 +183,7 @@
 <script src="js/vendor/lunar.js"></script>
 <script src="js/vendor/astronomy.js"></script>
 <script src="js/engine.js?v=48"></script>
-<script src="js/app.js?v=48"></script>
+<script src="js/app.js?v=49"></script>
 <script src="js/chart.js?v=28"></script>
 <script src="js/couple.js?v=26"></script>
 <script src="js/daily.js?v=37"></script>

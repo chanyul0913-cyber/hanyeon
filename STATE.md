@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 앱을 켜 둔 채 날짜가 바뀌면 상담·달력·연도도 따라가게 수정
-- 캐시 버전: sw CACHE `hanyeon-v77` / index `?v` — engine 48 · app 48 · chart 28 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 37 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 2 · consult 32 · selftest 49 · style 13
+- 최신 커밋: `git log -1` 참고 — 새 버전 알림 추가, 오프라인 사용 실제 확인
+- 캐시 버전: sw CACHE `hanyeon-v78` / index `?v` — engine 48 · app 49 · chart 28 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 37 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 2 · consult 32 · selftest 49 · style 14
 
 ## 현재 위치
 

@@ -158,6 +158,17 @@ function loadFromHash() {
   return false;
 }
 
+// ---------- 새 버전 알림 ----------
+// 켜 둔 앱은 새로고침 전까지 옛 버전이라, 다시 볼 때마다 새 버전을 확인하고 받아지면 알린다(쓰던 화면이 날아가지 않게 저절로 새로고침하지는 않음)
+function watchUpdate(sw) {
+  let had = !!sw.controller; // 첫 설치는 새 버전이 아니다
+  sw.addEventListener("controllerchange", () => { if (had) $("newVer").hidden = false; had = true; });
+  sw.register("sw.js").then(reg => {
+    let last = Date.now();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - last > 6e5) { last = Date.now(); reg.update().catch(() => {}); } }); // 10분에 한 번까지
+  }).catch(() => {});
+}
+
 // ---------- 탭 ----------
 function switchTab(name) {
   document.querySelectorAll(".tabbar button").forEach(b => { b.classList.toggle("on", b.dataset.tab === name); b.setAttribute("aria-current", b.dataset.tab === name ? "page" : "false"); });
@@ -293,7 +304,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   // PWA 서비스 워커 — 배포된 https 사이트에서만 등록 (localhost·file://에서는 개발 방해되니 끔)
   if (location.protocol === "https:" && !/localhost|127\.0\.0\.1/.test(location.hostname) && navigator.serviceWorker) {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
+    watchUpdate(navigator.serviceWorker);
   }
   $("btnSettings").onclick = openSettings;
   $("btnShare").onclick = () => { $("modalShare").hidden = false; };

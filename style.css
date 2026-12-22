@@ -221,3 +221,7 @@ button:disabled { opacity: .6; cursor: default; }
 /* 좁은 화면: 제목·단추 글자가 두 줄로 꺾이지 않게 */
 .brand b, .hd-btns button { white-space: nowrap; }
 @media (max-width: 480px) { .brand small { display: none; } }
+#newVer { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 90; display: flex; align-items: center; gap: 8px; max-width: 460px; margin: 0 auto; padding: 10px 14px; background: #1a2136; border: 1px solid var(--line); border-radius: 12px; }
+#newVer[hidden] { display: none; }
+#newVer span { flex: 1; }
+@media print { #newVer { display: none; } }
