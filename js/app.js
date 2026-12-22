@@ -202,6 +202,7 @@ function renderHome() {
     </div></div>`;
 
   $("homeLucky").innerHTML = homeLuckyHTML(t);
+  $("homeDiary").innerHTML = homeDiaryHTML(t);
 
   // 다가올 특별한 날 (다음 60일)
   let d = addDays(t, 1), list = [];
@@ -248,7 +249,8 @@ function openDayModal(ymd) {
     <div class="sec-t">점수 근거</div>${reasons || '<div class="reason">특별한 작용 없는 고요한 날</div>'}
     ${wPart}
     ${lPart}
-    <div class="sec-t">조언</div><div class="reason">${esc(dayAdvice(r))}</div>`;
+    <div class="sec-t">조언</div><div class="reason">${esc(dayAdvice(r))}</div>
+    ${diaryRow(ymd, "이날 두 분은 실제로 어땠나요?")}`;
   $("modalDay").hidden = false;
   $("dayDetail").querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("modalDay").hidden = true);
 }

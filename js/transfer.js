@@ -10,10 +10,10 @@ function saveFile(name, type, text) {
 function exportData() {
   const list = loadSavedList().map(x => ({ label: x.label, prof1: x.prof1, prof2: x.prof2 }));
   if (ST.profiles && !list.some(x => JSON.stringify([x.prof1, x.prof2]) === JSON.stringify(ST.profiles))) list.unshift({ label: `${ST.p1.name}·${ST.p2.name}`, prof1: ST.profiles[0], prof2: ST.profiles[1] });
-  const log = loadTarotLog();
+  const log = loadTarotLog(), diary = loadDiary(), dn = Object.values(diary).reduce((s, x) => s + Object.keys(x || {}).length, 0);
   if (!list.length && !log.length) { alert("내보낼 자료가 없습니다. 먼저 생년월일을 저장하세요."); return; }
-  if (!confirm(`커플 ${list.length}쌍과 타로 기록 ${log.length}개를 파일로 저장합니다.\n파일에 이름과 생년월일이 그대로 들어 있으니 본인만 보관하세요.`)) return;
-  saveFile(`합연-자료-${ymdOf(today())}.json`, "application/json", JSON.stringify({ app: "hanyeon", v: 1, list, log }));
+  if (!confirm(`커플 ${list.length}쌍과 타로 기록 ${log.length}개, 하루 기록 ${dn}일을 파일로 저장합니다.\n파일에 이름과 생년월일이 그대로 들어 있으니 본인만 보관하세요.`)) return;
+  saveFile(`합연-자료-${ymdOf(today())}.json`, "application/json", JSON.stringify({ app: "hanyeon", v: 1, list, log, diary }));
 }
 function cleanProfile(p) {
   const h = p.h === "" || p.h == null ? "" : String(Math.trunc(+p.h)), mi = Math.trunc(+p.mi) || 0;
@@ -40,15 +40,26 @@ function mergeData(o, saved, log) {
   r.logs = merged.filter(x => !have.has(x.t)).length;
   return { list, log: merged, r };
 }
+// 하루 기록 합치기 — 같은 날이면 이 기기 것을 남긴다
+function mergeDiary(o, mine) {
+  const out = { ...mine }; let n = 0;
+  for (const [k, days] of Object.entries(o && typeof o === "object" ? o : {}).slice(0, 50)) {
+    if (!k.includes("·") || k.length > 45 || !days || typeof days !== "object") continue;
+    const cur = { ...(out[k] || {}) };
+    for (const [d, v] of Object.entries(days).slice(0, 5000)) if (/^(19|20)\d\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.test(d) && [1, 0, -1].includes(v) && !(d in cur)) { cur[d] = v; n++; }
+    out[k] = cur;
+  }
+  return { diary: out, n };
+}
 async function importData(input) {
   const f = input.files[0]; input.value = ""; if (!f) return;
   try {
     if (f.size > 1e6) throw new Error("파일이 너무 큽니다.");
     let o; try { o = JSON.parse(await f.text()); } catch { throw new Error("합연에서 내보낸 파일이 아닙니다."); }
-    const { list, log, r } = mergeData(o, loadSavedList(), loadTarotLog());
-    if (!lsWrite(LS_SAVED, { list }) || !lsWrite(LS_TAROT_LOG, log)) throw new Error("이 브라우저에 저장할 수 없습니다.");
+    const { list, log, r } = mergeData(o, loadSavedList(), loadTarotLog()), D = mergeDiary(o.diary, loadDiary());
+    if (!lsWrite(LS_SAVED, { list }) || !lsWrite(LS_TAROT_LOG, log) || !lsWrite(LS_DIARY, D.diary)) throw new Error("이 브라우저에 저장할 수 없습니다.");
     renderSavedChips();
-    alert(`가져왔습니다 — 새 커플 ${r.added}쌍, 타로 기록 ${r.logs}개` + (r.same ? ` · 이미 있는 ${r.same}쌍은 그대로 둠` : "") + (r.full ? ` · 8쌍이 가득 차 ${r.full}쌍은 넣지 못함` : "") + (r.bad ? ` · 날짜가 잘못된 ${r.bad}쌍은 뺌` : "") + (r.added ? ". 설정 창 위쪽의 📂 버튼을 눌러 불러오세요." : ""));
+    alert(`가져왔습니다 — 새 커플 ${r.added}쌍, 타로 기록 ${r.logs}개, 하루 기록 ${D.n}일` + (r.same ? ` · 이미 있는 ${r.same}쌍은 그대로 둠` : "") + (r.full ? ` · 8쌍이 가득 차 ${r.full}쌍은 넣지 못함` : "") + (r.bad ? ` · 날짜가 잘못된 ${r.bad}쌍은 뺌` : "") + (r.added ? ". 설정 창 위쪽의 📂 버튼을 눌러 불러오세요." : ""));
     if (ST.p1 && ST.p2) renderAll();
   } catch (e) { alert("가져오기 실패: " + (e && e.message || e)); }
 }

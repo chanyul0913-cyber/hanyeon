@@ -110,7 +110,8 @@ function calcPerson(p) {
   if (p.cal === "solar" && (solar.getMonth() !== p.m || solar.getDay() !== p.d)) throw new Error("존재하지 않는 날짜입니다.");
   const born = solar; // 보정 전 실제 태어난 양력 날짜·시각 — 행성·별자리·대운·토정비결은 이것을 쓴다(30분 보정은 네 기둥에만)
   const corr = solarCorr(born.getYear(), born.getMonth(), born.getDay(), born.getHour(), born.getMinute());
-  if (known) solar = Solar.fromDate(new Date(solar.getYear(), solar.getMonth() - 1, solar.getDay(), solar.getHour(), solar.getMinute() - corr)); // 서울 태양시 보정
+  const wall = Date.UTC(born.getYear(), born.getMonth() - 1, born.getDay(), born.getHour(), born.getMinute()); // 보는 사람의 시간대(해외·서머타임)가 끼어들지 않게 UTC로만 셈한다
+  if (known) { const c = new Date(wall - corr * 60000); solar = Solar.fromYmdHms(c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate(), c.getUTCHours(), c.getUTCMinutes(), 0); } // 서울 태양시 보정
   const ec = solar.getLunar().getEightChar();
   const names = ["년주", "월주", "일주", "시주"];
   const raw = [ec.getYear(), ec.getMonth(), ec.getDay(), known ? ec.getTime() : null];
@@ -147,7 +148,7 @@ function calcPerson(p) {
     ilju: GAN_K[dm.gan] + JI_K[dm.ji] + " (" + dm.hanja + ")",
     jaeOh: OH_KEUK[GAN_OH[dm.gan]],       // 남자 기준 여자=재성
     gwanOh: ohKeukMe(GAN_OH[dm.gan]),     // 여자 기준 남자=관성
-    corr, birth: new Date(born.getYear(), born.getMonth() - 1, born.getDay(), born.getHour(), born.getMinute()),
+    corr, born, birthAt: new Date(wall - (corr + 510) * 60000), // born 태어난 양력(한국 시계) · birthAt 그 순간(행성 계산용)
     solarYmd: born.toYmd(),
     lunarYmd: (() => { const L = born.getLunar(); return `${L.getYear()}년 ${L.getMonth() < 0 ? "윤" : ""}${Math.abs(L.getMonth())}월 ${L.getDay()}일`; })(),
     zodiac: zodiacSign(born.getYear(), born.getMonth(), born.getDay())

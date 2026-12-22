@@ -16,7 +16,7 @@ const ASPECTS = [
 ];
 
 function planetPositions(list, date, exact) { // exact: 넘긴 시각 그대로(아니면 그날 정오) + 명왕성도 정밀 계산(출생 차트처럼 한 번만 구할 때 — 보간은 격자 2점이 필요해 오히려 2배) // 행성 목록의 황경 위치(별자리·원소 포함) — 달은 특수 계산
-  const A = window.Astronomy, d = exact ? date : new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+  const A = window.Astronomy, d = exact ? date : new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 3)); // 그날 한국 정오
   return list.map(x => {
     let elon;
     if (x.key === "Moon") elon = A.EclipticGeoMoon(d).lon;
@@ -37,7 +37,7 @@ function plutoElon(d) {
   if (e1 - e0 > 180) e1 -= 360; else if (e0 - e1 > 180) e1 += 360; // 0°/360° 경계
   return ((e0 + (e1 - e0) * f) % 360 + 360) % 360;
 }
-function westPositions(p) { return planetPositions(WEST_PLANETS, p.birth, true); } // 태어난 시각 그대로 — 달은 하루 13° 움직여 정오로 계산하면 최대 6.6° 어긋난다
+function westPositions(p) { return planetPositions(WEST_PLANETS, p.birthAt, true); } // 태어난 시각 그대로 — 달은 하루 13° 움직여 정오로 계산하면 최대 6.6° 어긋난다
 
 function synastryOf(pos1, pos2) { // 두 출생 차트의 각 — 서양 탭·커플 비교표 공용
   const marks = [];
@@ -176,7 +176,7 @@ function investTransits(date) { // 그날의 투자 행성 위치 (날짜당 1�
   return INVEST_CACHE.get(k);
 }
 function natalFullOf(p) { // 출생 차트의 투자 행성 위치 (사람당 1회 계산 후 캐시)
-  if (!NATAL_FULL_CACHE.has(p)) NATAL_FULL_CACHE.set(p, planetPositions(INVEST_PLANETS, p.birth, true));
+  if (!NATAL_FULL_CACHE.has(p)) NATAL_FULL_CACHE.set(p, planetPositions(INVEST_PLANETS, p.birthAt, true));
   return NATAL_FULL_CACHE.get(p);
 }
 // 그 사람 기준 오늘의 투자 기운 — 투자 행성 × 본인 투자 행성의 16쌍 각을 합산(조화 +, 긴장 −)

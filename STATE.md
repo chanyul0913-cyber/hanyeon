@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 서머타임·옛 표준시 보정, 자료 내보내기·가져오기, 좋은 날 휴대폰 달력에 넣기
-- 캐시 버전: sw CACHE `hanyeon-v69` / index `?v` — engine 44 · app 43 · chart 25 · couple 25 · daily 36 · western 42 · transfer 1 · consult 31 · luck 22 · tojeong 36 · tarot 38 · shinjeom 34 · iching 1 · pickday 2 · selftest 45 · style 11
+- 최신 커밋: `git log -1` 참고 — 하루 기록·적중 확인, 해외 시간대 계산 오류 수정
+- 캐시 버전: sw CACHE `hanyeon-v70` / index `?v` — engine 45 · app 44 · chart 26 · couple 25 · daily 36 · western 43 · luck 22 · tojeong 36 · tarot 38 · shinjeom 34 · iching 1 · pickday 2 · diary 1 · transfer 2 · consult 31 · selftest 46 · style 11
 
 ## 현재 위치
 

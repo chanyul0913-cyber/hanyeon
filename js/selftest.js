@@ -198,6 +198,10 @@ async function selfTest() {
   eq(calcPerson({ name: "x", y: 1988, m: 7, d: 1, cal: "solar", leap: false, h: "12", mi: 15 }).pillars[3].ji, 5, "1988 서머타임 시주(사시)");
   for (const y of [1957, 1988]) eq(hourRange(p1, calcPerson({ ...nh, y })).list.length, 12, "시간 범위 " + y);
 
+  // 21) 해외에서 열어도 같은 결과 — 태어난 순간은 한국 시각 기준
+  eq(calcPerson({ name: "x", y: 1981, m: 9, d: 2, cal: "solar", leap: false, h: "16", mi: 30 }).birthAt.toISOString().slice(0, 16), "1981-09-02T07:30", "출생 순간");
+  eq(calcPerson({ name: "x", y: 1990, m: 4, d: 1, cal: "solar", leap: false, h: "2", mi: 45 }).pillars[3].ji, 1, "해외 서머타임 틈 시주(축시)");
+
   // 분포 요약(참고용)
   const dist = { peak: 0, good: 0, normal: 0, care: 0, bad: 0 };
   d = new Date(2026, 10, 15, 12);
