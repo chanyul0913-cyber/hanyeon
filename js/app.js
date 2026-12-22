@@ -43,7 +43,7 @@ function saveProfiles(p) { localStorage.setItem(LS_PROFILES, JSON.stringify(p));
 // 다중 프로필 — 여러 커플의 생년월일 쌍을 저장해 전환한다 (오리진 공유 규칙상 hanyeon_ 접두사 키만 사용)
 const LS_SAVED = "hanyeon_saved";
 function loadSavedList() { try { const o = JSON.parse(localStorage.getItem(LS_SAVED) || "null"); return o && Array.isArray(o.list) ? o.list : []; } catch { return []; } }
-function saveSavedList(list) { try { localStorage.setItem(LS_SAVED, JSON.stringify({ list: list.slice(0, 8) })); } catch {} }
+function saveSavedList(list) { try { localStorage.setItem(LS_SAVED, JSON.stringify({ list: list.slice(0, 8) })); } catch { alert("이 브라우저에 저장할 수 없습니다(비공개 모드이거나 저장 공간 부족)."); } }
 function saveCurrentProfile() {
   if (!ST.profiles) return;
   const list = loadSavedList(), label = (ST.p1.name || "남자") + "·" + (ST.p2.name || "여자");
@@ -55,9 +55,12 @@ function saveCurrentProfile() {
 }
 function loadSavedProfile(id) {
   const item = loadSavedList().find(x => x.id === id); if (!item) return;
-  ST.profiles = [item.prof1, item.prof2]; saveProfiles(ST.profiles);
-  try { ST.p1 = calcPerson(ST.profiles[0]); ST.p2 = calcPerson(ST.profiles[1]); resetReadings(); $("modalSettings").hidden = true; renderAll(); }
-  catch (e) { $("setMsg").textContent = "프로필 계산 실패: " + (e && e.message); }
+  let a, b; // 계산이 되는 것을 확인한 뒤에만 바꾼다
+  try { a = calcPerson(item.prof1); b = calcPerson(item.prof2); }
+  catch (e) { $("setMsg").textContent = "프로필 계산 실패: " + (e && e.message); return; }
+  ST.profiles = [item.prof1, item.prof2]; ST.p1 = a; ST.p2 = b;
+  try { saveProfiles(ST.profiles); } catch { alert("이 브라우저에 저장할 수 없어, 다음에 열면 이전 커플이 보일 수 있습니다."); }
+  resetReadings(); $("modalSettings").hidden = true; renderAll();
 }
 function delSavedProfile(id) { if (!confirm("저장된 이 커플을 목록에서 지울까요?")) return; saveSavedList(loadSavedList().filter(x => x.id !== id)); renderSavedChips(); }
 function renderSavedChips() {
@@ -96,11 +99,12 @@ function saveFromForms() {
   } catch (e) { msgs.push("여자: " + e.message); }
   if (msgs.length) { $("setMsg").textContent = msgs.join(" / "); return; }
   ST.profiles = [buildProfile(form1), buildProfile(form2)];
+  let stored = true;
   try { saveProfiles(ST.profiles); }
-  catch { const m = "브라우저 저장에 실패했습니다(비공개 모드·저장 공간 부족 추정). 오늘 화면은 동작하지만, 다음 접속 때 설정을 다시 입력해야 합니다."; $("setMsg").textContent = m; alert(m); }
+  catch { stored = false; const m = "브라우저 저장에 실패했습니다(비공개 모드·저장 공간 부족 추정). 오늘 화면은 동작하지만, 다음 접속 때 설정을 다시 입력해야 합니다."; $("setMsg").textContent = m; alert(m); }
   ST.p1 = p1; ST.p2 = p2; resetReadings();
   $("modalSettings").hidden = true;
-  saveCurrentProfile(); // 저장된 프로필 목록에 자동 등록 (전환·공유용)
+  if (stored) saveCurrentProfile(); // 저장된 프로필 목록에 자동 등록 (전환·공유용)
   renderAll();
 }
 
@@ -150,7 +154,7 @@ function loadFromHash() {
       saveSavedList(list); saveProfiles(next);
       return true;
     }
-  } catch { alert("공유 링크가 깨져 있어 열지 못했습니다. 지금 저장된 내용은 그대로입니다."); history.replaceState(null, "", location.pathname + location.search); }
+  } catch { alert("공유 링크를 열지 못했습니다. 링크가 깨졌거나 이 브라우저에 저장할 수 없는 상태입니다. 지금 저장된 내용은 그대로입니다."); history.replaceState(null, "", location.pathname + location.search); }
   return false;
 }
 
@@ -167,7 +171,9 @@ function switchTab(name) {
 function renderAll(only) {
   if (!ST.p1 || !ST.p2) { // 처음 온 사람이 설정 창을 닫아도 빈 화면만 남지 않게
     $("homeToday").innerHTML = `<div class="card gold"><b>두 사람의 생년월일을 넣으면 시작합니다</b><p class="modal-note">오늘의 궁합·운세 상담·타로·토정비결 등을 볼 수 있습니다. 태어난 시간을 몰라도 됩니다. 입력한 정보는 이 기기에만 저장되고 밖으로 보내지 않습니다.</p><button type="button" class="primary" onclick="openSettings()">생년월일 넣기</button></div>`;
-    openSettings(); return;
+    openSettings();
+    if (ST.badProfile) $("setMsg").textContent = "저장된 생년월일을 계산하지 못했습니다. 다시 입력하거나 저장 목록에서 골라 주세요.";
+    return;
   }
   const t = today();
   ST.calYear = ST.calYear || t.getFullYear(); ST.fYear = ST.fYear || t.getFullYear(); ST.calMonth = ST.calMonth || (t.getMonth() + 1);
@@ -282,7 +288,9 @@ function dayAdvice(r) {
 
 // ---------- 초기화 ----------
 document.addEventListener("DOMContentLoaded", async () => {
-  if (!window.Solar || !window.Lunar) { document.body.innerHTML = "<p style='padding:40px'>사주 라이브러리(lunar.js)를 불러오지 못했습니다. 파일 위치를 확인하세요.</p>"; return; }
+  if (!window.Solar || !window.Lunar || typeof calcPerson !== "function") { // 계산 파일을 못 받았으면 여기서 멈춘다 — 저장된 자료는 건드리지 않음
+    document.body.innerHTML = `<div style="padding:40px 20px;text-align:center"><p>인터넷이 불안정해 필요한 파일을 다 받지 못했습니다.<br>저장한 생년월일과 기록은 그대로 있습니다.</p><button type="button" class="primary" onclick="location.reload()">다시 열기</button></div>`; return;
+  }
   // PWA 서비스 워커 — 배포된 https 사이트에서만 등록 (localhost·file://에서는 개발 방해되니 끔)
   if (location.protocol === "https:" && !/localhost|127\.0\.0\.1/.test(location.hostname) && navigator.serviceWorker) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -314,7 +322,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   ST.profiles = loadProfiles();
   if (ST.profiles) {
     try { ST.p1 = calcPerson(ST.profiles[0]); ST.p2 = calcPerson(ST.profiles[1]); }
-    catch (e) { console.warn("저장된 프로필 계산 실패 — 다시 설정 필요", e); saveProfiles(null); ST.profiles = null; }
+    catch (e) { console.warn("저장된 프로필 계산 실패 — 다시 설정 필요", e); ST.profiles = ST.p1 = ST.p2 = null; ST.badProfile = true; } // 저장된 값은 지우지 않는다
+    navigator.storage?.persist?.().catch(() => {}); // 저장 공간이 모자랄 때 브라우저가 기록을 먼저 지우지 않게 부탁
   }
   const hashTab = location.hash.match(/^#(home|consult|myeongban|couple|daily|western|luck|tojeong|tarot|shinjeom)$/);
   if (hashTab) switchTab(hashTab[1]); else renderAll(); // 잠금 없이 바로 표시(프로필 없으면 설정 창이 열림)
