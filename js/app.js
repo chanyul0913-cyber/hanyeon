@@ -55,7 +55,7 @@ function saveCurrentProfile() {
 function loadSavedProfile(id) {
   const item = loadSavedList().find(x => x.id === id); if (!item) return;
   ST.profiles = [item.prof1, item.prof2]; saveProfiles(ST.profiles);
-  try { ST.p1 = calcPerson(ST.profiles[0]); ST.p2 = calcPerson(ST.profiles[1]); $("modalSettings").hidden = true; renderAll(); }
+  try { ST.p1 = calcPerson(ST.profiles[0]); ST.p2 = calcPerson(ST.profiles[1]); resetReadings(); $("modalSettings").hidden = true; renderAll(); }
   catch (e) { $("setMsg").textContent = "프로필 계산 실패: " + (e && e.message); }
 }
 function delSavedProfile(id) { if (!confirm("저장된 이 커플을 목록에서 지울까요?")) return; saveSavedList(loadSavedList().filter(x => x.id !== id)); renderSavedChips(); }
@@ -66,6 +66,8 @@ function renderSavedChips() {
   el.innerHTML = add + (list.length ? list.map(x => `<span style="display:inline-flex;gap:2px;align-items:center"><button onclick="loadSavedProfile('${x.id}')" title="불러오기" style="font-size:12px;padding:3px 8px">📂 ${esc(x.label)}</button><button onclick="delSavedProfile('${x.id}')" title="삭제" style="font-size:12px;padding:3px 6px">✕</button></span>`).join("") : '<span style="color:var(--sub);font-size:12.5px">저장된 프로필 없음 — 저장하면 여러 커플을 전환해 볼 수 있습니다</span>');
 }
 
+// 커플이 바뀌면 이전 커플의 이별 날짜·뽑은 패가 새 이름으로 보이지 않게 비운다
+function resetReadings() { ST.breakup = ST.sj = ST.tarot = null; ST.tarotSaved = false; if (ST.consult) ST.consult.tarot = null; }
 function buildProfile(f) { // 폼 → profile 객체
   const nohour = f.nohour.checked;
   const h = nohour ? "" : f.h.value;
@@ -95,7 +97,7 @@ function saveFromForms() {
   ST.profiles = [buildProfile(form1), buildProfile(form2)];
   try { saveProfiles(ST.profiles); }
   catch { const m = "브라우저 저장에 실패했습니다(비공개 모드·저장 공간 부족 추정). 오늘 화면은 동작하지만, 다음 접속 때 설정을 다시 입력해야 합니다."; $("setMsg").textContent = m; alert(m); }
-  ST.p1 = p1; ST.p2 = p2;
+  ST.p1 = p1; ST.p2 = p2; resetReadings();
   $("modalSettings").hidden = true;
   saveCurrentProfile(); // 저장된 프로필 목록에 자동 등록 (전환·공유용)
   renderAll();

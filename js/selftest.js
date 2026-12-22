@@ -173,6 +173,20 @@ async function selfTest() {
   // 개인 하루 점수가 다시 가운데로 몰리지 않는지 — 1년에 4단계 이상 나와야 함
   const pg = new Set(); for (let i = 0; i < 365; i++) pg.add(personDay(p1, addDays(new Date(2026, 0, 1, 12), i)).grade.k); ok(pg.size >= 4);
 
+  // 17) 태어난 시각·음력 생일이 행성·대운에 반영되는지 (예전엔 항상 정오, 음력 날짜를 양력으로 계산)
+  if (window.Astronomy) {
+    const at = h => westPositions(calcPerson({ name: "x", y: 1990, m: 5, d: 5, cal: "solar", leap: false, h, mi: 0 }))[1].elon;
+    ok(Math.abs(at("23") - at("0") - 12) < 3);
+    const so = Lunar.fromYmd(1990, 5, 5).getSolar();
+    eq(westPositions(calcPerson({ name: "x", y: 1990, m: 5, d: 5, cal: "lunar", leap: false, h: "12", mi: 0 }))[0].elon.toFixed(3),
+      westPositions(calcPerson({ name: "x", y: so.getYear(), m: so.getMonth(), d: so.getDay(), cal: "solar", leap: false, h: "12", mi: 0 }))[0].elon.toFixed(3), "음력 생일 태양");
+  }
+  // 18) 이별 상담 판정이 한쪽으로 쏠리지 않는지 — 여러 커플에서 세 단계가 모두 나와야 함(예전엔 전부 '회복 가능')
+  const lv = new Set();
+  for (let i = 0; i < 40; i++) { const q = k => calcPerson({ name: "x", y: 1965 + (i * k) % 35, m: 1 + (i * k) % 12, d: 1 + (i * k * 3) % 28, cal: "solar", leap: false, h: "10", mi: 0 });
+    lv.add(breakupAnalysis(q(7), q(11), 20261101, new Date(2026, 11, 1, 12)).level.k); }
+  ok(lv.size === 3);
+
   // 분포 요약(참고용)
   const dist = { peak: 0, good: 0, normal: 0, care: 0, bad: 0 };
   d = new Date(2026, 10, 15, 12);

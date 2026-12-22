@@ -67,11 +67,11 @@ function coupleSeriesHTML() {
 
 function daYunHTML(p, gen) {
   try {
-    const solar = Solar.fromYmdHms(p.profile.y, p.profile.m, p.profile.d, p.profile.h === "" ? 12 : +p.profile.h, +p.profile.mi || 0, 0);
+    const solar = Solar.fromDate(p.birth);
     const dy = solar.getLunar().getEightChar().getYun(gen).getDaYun(9);
     const rows = dy.map(x => ({ gz: x.getGanZhi(), a: x.getStartAge() })).filter(x => x.gz);
     // 현재 나이에 해당하는 대운 강조
-    const nowAge = new Date().getFullYear() - p.profile.y + 1;
+    const nowAge = new Date().getFullYear() - p.birth.getFullYear() + 1;
     const cur = rows.find(x => nowAge >= x.a && nowAge < x.a + 10);
     const chips = rows.map(x => `<span class="badge ${cur && x.a === cur.a ? "b-charge" : "b-neutral"}" style="font-weight:${cur && x.a === cur.a ? 800 : 500}">${x.a}세 ${x.gz}</span>`).join(" ");
     const curTxt = cur ? `<div style="font-size:12.5px;color:var(--sub);margin-top:6px">현재: 한국식 나이 약 ${nowAge}세 → <b style="color:var(--gold2)">${cur.a}세~ ${cur.gz} 대운</b>${cur.gz.length === 2 ? ` (대운 오행: ${GAN_OH[GAN.indexOf(cur.gz[0])]})` : ""}</div>` : "";

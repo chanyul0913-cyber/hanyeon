@@ -125,7 +125,7 @@ function buildConsult(key, p, isMale, t, pd) {
     if (pd.inflow === 1) rows.push({ t: "기운 유입(인성)", s: 4, x: `그날의 ${pd.dayGZ.oh} 기운이 내 일간을 生 — 채워지고 보호받는 날` });
     if (pd.inflow === -1) rows.push({ t: "긴장 유입(관살)", s: -4, x: `그날의 ${pd.dayGZ.oh} 기운이 내 일간을 극 — 부담을 느끼기 쉬운 날` });
     pd.ss.forEach(x => rows.push({ t: x.name, s: x.name === "도화살" ? 4 : 3, x: x.desc }));
-    if (pd.dayGZ.oh === p.yongsin) rows.push({ t: "용신일", s: 6, x: `가장 부족한 ${p.yongsin} 오행이 들어오는 날 — 균형이 맞아간다` });
+    if (pd.dayGZ.oh === p.yongsin) rows.push({ t: "용신일", s: 6, x: `내 사주에 필요한 ${p.yongsin} 오행이 들어오는 날 — 균형이 맞아간다` });
     rows.push({ t: "행운 요소", s: 0, x: luckyLine(luckyOf(p, isMale, t)) });
     if (p.strength) rows.push({ t: `일간 강약 — ${p.strength.kind}`, s: 0, x: p.strength.kind === "신강" ? "자주적·추진력이 강한 사주 — 기운이 차오르는 날에 힘이 센다" : p.strength.kind === "신약" ? "유연하고 받아들이는 힘이 강한 사주 — 돕는 기운이 들어오는 날 잘 풀린다" : "균형 잡힌 사주 — 흐름을 따르면 무난하다" });
     rows.push(...gradeRow(pd));
@@ -156,7 +156,7 @@ function buildConsult(key, p, isMale, t, pd) {
     }
     const mL = monthlyLuck(p, isMale, Y, m);
     rows.push({ t: `이번 달(${m}월) 애정운`, s: 0, x: `★${mL.love} — ${mL.lTags.length ? mL.lTags.map(x => ({ "재성(이성)월": "이성 인연의 기운", "관성(이성)월": "이성 인연의 기운", "도화월": "매력이 살아나는 달", "천간합": "마음이 잘 맞는 달", "일지 육합": "가까운 사람과 잘 맞는 달", "일지 삼합": "힘이 합쳐지는 달", "일지 충": "감정 소모 조심 달" })[x] || x).join(" · ") : "특별한 애정 기운 없는 평범한 달"}` });
-    return wrap(title, pd, rows, hit || pd.ss.some(x => x.name === "도화살") ? "오늘은 마음을 표현해도 잘 통하는 날입니다. 먼저 다가가 보세요." : "오늘은 애정보다 내 일에 집중하고, 감정 확인은 기운이 맞는 날에 하는 게 서로 편합니다.");
+    return wrap(title, pd, rows, ["충", "원진", "형"].includes(pd.rel) || pd.grade.k === "bad" ? "마음이 예민해지기 쉬운 날입니다. 끌림이 있어도 서운한 말은 삼키고, 중요한 고백은 며칠 미루세요." : hit || pd.ss.some(x => x.name === "도화살") ? "오늘은 마음을 표현해도 잘 통하는 날입니다. 먼저 다가가 보세요." : "오늘은 애정보다 내 일에 집중하고, 감정 확인은 기운이 맞는 날에 하는 게 서로 편합니다.");
   }
 
   if (key === "romance") {
@@ -188,12 +188,13 @@ function buildConsult(key, p, isMale, t, pd) {
     if (!ST.breakup) ST.breakup = { date: null, who: null, tarot: null };
     const partner = who === "m" ? ST.p2 : ST.p1;
     const viewerWantOh = who === "m" ? ST.p1.jaeOh : ST.p2.gwanOh, partnerWantOh = who === "m" ? ST.p2.gwanOh : ST.p1.jaeOh;
-    const ready = !!(ST.breakup.date && ST.breakup.who);
+    const early = ST.breakup.date > ymdOf(t), ready = !!(ST.breakup.date && ST.breakup.who) && !early; // 헤어지기 전 날짜를 고르면 계산할 수 없다
     const whoBtn = (k, label) => `<button onclick="setBreakupWho('${k}')" style="${ST.breakup.who === k ? "border-color:var(--gold);color:var(--gold2);font-weight:700" : ""}">${label}</button>`;
     const head2 = `<div class="reason" style="border-left-color:var(--gold)">두 사람의 사주와 그날 기운으로 <b>상대의 마음 · 인연의 잔여 강도 · 연락·재회가 맞는 날</b>을 계산합니다. 답은 규칙 기반 근사치이며 재미·참고용입니다.</div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
         <label style="font-size:13px;color:var(--sub)">헤어진 날짜 <input type="date" onchange="setBrokeDate(this.value)" value="${ST.breakup.date ? ymdStr(ST.breakup.date) : ""}" style="margin-left:8px"></label>
         <div class="chips" style="margin:0"><span style="color:var(--sub);font-size:12.5px;align-self:center">누가 청했나요?</span> ${whoBtn("m", `남자가 청함`)} ${whoBtn("f", `여자가 청함`)} ${whoBtn("both", `상호 합의`)}</div>
+        ${early ? '<div style="color:var(--bad);font-size:12.5px">위에서 고른 날짜가 헤어진 날보다 앞입니다. 헤어진 날 이후의 날짜를 골라 주세요.</div>' : ""}
         ${ST.breakup.date && !ST.breakup.who ? '<div style="color:var(--sub);font-size:12.5px">누가 청했는지 선택하면 분석이 시작됩니다.</div>' : ""}
       </div>`;
     if (!ready) return `<div class="card gold"><div class="sec-t">${title}</div>${head2}</div>`;
@@ -251,7 +252,7 @@ function buildConsult(key, p, isMale, t, pd) {
     }[A.level.k];
     const whoNote = { m: "남자가 청한 이별 — 상대는 상처받은 상태라 사과·안정이 먼저이고, 재연락은 짧고 진솔하게.", f: "여자가 청한 이별 — 상대의 결정을 존중하는 태도가 다시 문을 여는 열쇠입니다.", both: "상호 합의 이별 — 서로에게 시간이 필요한 시기라 무리한 재접촉보다 기다림이 맞습니다." }[ST.breakup.who];
     return `<div class="card gold"><div class="sec-t">${title}</div>${head2}
-      <div class="gauge-wrap" style="margin-top:10px">${gaugeSVG(A.final, A.level.label)}
+      <div class="gauge-wrap" style="margin-top:10px">${gaugeSVG(A.final, A.level.short)}
         <div class="gauge-label"><span class="badge ${lvCls}">💔 ${esc(A.level.label)}</span>
           <table class="mini-tbl" style="margin-top:10px">
             <tr><td>고정 인연 점수</td><td>${A.c.score} (${A.c.grade}) — 천간합·지지 합충 기준</td></tr>
@@ -262,7 +263,7 @@ function buildConsult(key, p, isMale, t, pd) {
       <div class="sec-t">상대의 현재 마음 — 타로 5장 <small><button onclick="redrawBreakupTarot()" style="font-size:12px;padding:3px 8px">🔄 다시 뽑기</button></small></div>${cardHtml}
       <div class="reason"><b>타로 종합</b> — ${esc(tVerdict)}</div>
       <div class="sec-t">사주로 보는 상대의 마음</div>
-      <div class="reason"><span class="rt">상대(${esc(partner.name)})의 그리움 — ${partnerWantOh} 기운</span><div class="rx">지난 7일 중 <b>${pMiss}일</b> · 앞 7일 중 <b>${pMissNext}일</b>. 그날의 기조는 '${toneWord(personDay(partner, today()).sg)}' 상태입니다. (일주일에 오행 하나가 아예 안 들어올 수 있어 0일도 정상입니다)</div></div>
+      <div class="reason"><span class="rt">상대(${esc(partner.name)})의 그리움 — ${partnerWantOh} 기운</span><div class="rx">지난 7일 중 <b>${pMiss}일</b> · 앞 7일 중 <b>${pMissNext}일</b>. 그날의 기조는 '${toneWord(personDay(partner, t).sg)}' 상태입니다. (일주일에 오행 하나가 아예 안 들어올 수 있어 0일도 정상입니다)</div></div>
       <div class="reason"><span class="rt">나의 그리움 — ${viewerWantOh} 기운</span><div class="rx">지난 7일 중 <b>${vMiss}일</b> · 앞 7일 중 <b>${vMissNext}일</b>. 내 쪽 그리움 기운이 먼저 오면, 먼저 짧게 연락하기 좋은 타이밍입니다.</div></div>
       ${astroHtml}
       <div class="sec-t">연락·재회 유리한 날 — 앞 90일 TOP 5</div>
@@ -279,7 +280,8 @@ function buildConsult(key, p, isMale, t, pd) {
     const loveSS = isMale ? ["정재", "편재"] : ["정관", "편관"];
     const rows = [];
     // 세운 — 올해·내년 년간이 이성 기운인지
-    for (const [yy, lbl] of [[t.getFullYear(), "올해"], [t.getFullYear() + 1, "내년"]]) {
+    for (const yy of [t.getFullYear(), t.getFullYear() + 1]) {
+      const lbl = { 0: "올해", 1: "내년" }[yy - today().getFullYear()] || `${yy}년`;
       const yg = getYearGZ(yy), ss = shiShen(p.dmGan, yg.gan);
       const isLoveYear = loveSS.includes(ss);
       rows.push({ t: `${lbl} ${yg.hanja}년 — 천간 ${ss}`, s: isLoveYear ? 6 : 0, x: isLoveYear ? `${ssn}의 기운이 1년 내내 깔리는 해 — 인연이 열리기 쉬운 큰 흐름` : `${ss}의 해 — 이성보다 다른 일이 앞서는 흐름` });
@@ -317,15 +319,15 @@ function buildConsult(key, p, isMale, t, pd) {
     const byMonth = {};
     days.forEach(x2 => { const k2 = String(Math.floor(x2.date / 100)); byMonth[k2] = (byMonth[k2] || 0) + 1; });
     const byMonthStr = Object.entries(byMonth).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k2, v]) => String(k2).slice(4) + "월 " + v + "일").join(" · ");
-    const advice = `가장 강한 시기는 ${best.map(m2 => m2.y + "-" + String(m2.m).padStart(2, "0") + "월").join(" · ")} — 이 시기 앞뒤로 소개·모임에 응하는 것이 유리합니다. 귀인의 소개가 뜨는 날(천을귀인)에는 지인의 소개를, 도화가 뜨는 날에는 외출과 자기 표현이 인연의 문을 엽니다.`;
+    const advice = `가장 강한 시기는 ${best.map(m2 => m2.y + "년 " + m2.m + "월").join(" · ")} — 이 시기 앞뒤로 소개·모임에 응하는 것이 유리합니다. 귀인의 소개가 뜨는 날(천을귀인)에는 지인의 소개를, 도화가 뜨는 날에는 외출과 자기 표현이 인연의 문을 엽니다.`;
     return `<div class="card gold"><div class="sec-t">${title} <small>${esc(p.name)} · ${fmtYMD(t)}부터 90일</small></div>
       <div class="reason"><span class="rt">이성 기운의 열쇠 — ${wantOh} 오행</span><div class="rx">${isMale ? "남자에게 여자는 재성" : "여자에게 남자는 관성"} — ${wantOh} 기운이 해(년)·달·날에 들어올 때 인연이 열립니다. (${esc(p.name)}의 일주 ${p.dmHanja})</div></div>
       ${(() => { const q = isMale ? ST.p2 : ST.p1, qOh = isMale ? q.gwanOh : q.jaeOh; return qOh === wantOh ? `<div class="reason"><span class="rt">💞 ${esc(q.name)}도 같은 ${wantOh} 오행이 열쇠</span><div class="rx">두 사람이 서로에게 이성 기운(${isMale ? "남자의 재성 = 여자의 관성" : "여자의 관성 = 남자의 재성"})이라 해·달의 큰 흐름은 비슷하게 나옵니다. 사람마다 다른 부분은 <b>배우자궁(일지 ${p.dmHanja.slice(1)})</b>의 합·충, 도화, 천을귀인입니다.</div></div>` : ""; })()}
       ${rows.map(x => scoreRow(x)).join("")}
       <div class="sec-t">월별 이성 기운 — 12개월</div>
-      ${months.map(m2 => `<div class="reason"><span class="rt">${m2.y}-${String(m2.m).padStart(2, "0")}월 <span class="rs" style="color:var(--gold2)">애정 ★${m2.L.love}</span></span><div class="rx">${m2.isJae ? "<b>🌸 이성 인연의 달</b> · " : ""}${m2.isDowhwa ? "<b>도화월(매력)</b> · " : ""}${m2.spouse.map(x => `<b>${{ "일지 육합": "배우자궁 육합", "일지 삼합": "배우자궁 삼합", "천간합": "일간 천간합(끌림)", "일지 충": "배우자궁 충(변동)" }[x] || x}</b> · `).join("")}애정 기운 ${m2.L.love >= 4 ? "좋음" : m2.L.love >= 3 ? "무난" : "차분"}</div></div>`).join("")}
+      ${months.map(m2 => `<div class="reason"><span class="rt">${m2.y}년 ${m2.m}월 <span class="rs" style="color:var(--gold2)">애정 ★${m2.L.love}</span></span><div class="rx">${m2.isJae ? "<b>🌸 이성 인연의 달</b> · " : ""}${m2.isDowhwa ? "<b>도화월(매력)</b> · " : ""}${m2.spouse.map(x => `<b>${{ "일지 육합": "배우자궁 육합", "일지 삼합": "배우자궁 삼합", "천간합": "일간 천간합(끌림)", "일지 충": "배우자궁 충(변동)" }[x] || x}</b> · `).join("")}애정 기운 ${m2.L.love >= 4 ? "좋음" : m2.L.love >= 3 ? "무난" : "차분"}</div></div>`).join("")}
       <div class="sec-t">🌸 새 만남에 유리한 날 — TOP 10</div>
-      ${top.map(x2 => `<div class="reason"><span class="rt">${fmtYMD(x2.date)} <span class="rs" style="color:var(--good)">+${x2.score}</span></span><div class="rx">${esc(x2.kind)}</div></div>`).join("") || '<div class="reason">뚜렷한 신호일 없음 — 기운이 고르게 분포합니다.</div>'}
+      ${top.map(x2 => `<div class="reason"><span class="rt">${fmtYMD(x2.date)} <span class="rs" style="color:var(--good)">${x2.score}점</span></span><div class="rx">${esc(x2.kind)}</div></div>`).join("") || '<div class="reason">뚜렷한 신호일 없음 — 기운이 고르게 분포합니다.</div>'}
       <div class="reason"><b>기운이 몰리는 달</b> — ${byMonthStr || "고르게 분포"}</div>
       <div class="sec-t">조언</div><div class="reason">${esc(advice)}</div>
       <div style="font-size:12px;color:var(--sub);margin-top:8px">⚠️ 사주 규칙 기반의 재미용 참고이며 인연을 보장하지 않습니다. 좋은 인연은 준비된 자에게 옵니다.</div></div>`;
@@ -397,10 +399,10 @@ function buildConsult(key, p, isMale, t, pd) {
     if (["충", "형"].includes(pd.rel)) { s -= 3; rows.push({ t: `일지 ${pd.rel}`, s: -3, x: "몸의 땅(일지)이 흔들리는 날 — 무리한 일정·과격한 활동 조심" }); }
     if (["절", "사", "병"].includes(pd.ws)) { s -= 2; rows.push({ t: `12운성 ${pd.ws}`, s: -2, x: "기운이 쉬어야 하는 국면 — 오늘은 회복의 날로 쓰는 게 이롭다" }); }
     if (["장생", "제왕"].includes(pd.ws)) { s += 2; rows.push({ t: `12운성 ${pd.ws}`, s: 2, x: "활력이 넘치는 날 — 다만 과확장·과운동은 오히려 피로" }); }
-    if (pd.dayGZ.oh === p.yongsin) { s += 3; rows.push({ t: "용신일", s: 3, x: `부족한 ${p.yongsin} 오행이 채워져 컨디션이 돌아오는 날` }); }
+    if (pd.dayGZ.oh === p.yongsin) { s += 3; rows.push({ t: "용신일", s: 3, x: `필요한 ${p.yongsin} 오행이 채워져 컨디션이 돌아오는 날` }); }
     if (w) { const mh = w.aspects.filter(x => x.who === whoIdx && x.t.key === "Mars" && x.a.s < 0); if (mh.length) { s -= 2; rows.push({ t: "화성 긴장각", s: -2, x: "행동·에너지 행성에 긴장 — 사고·과열 조심, 운동 강도는 낮추기" }); } }
     rows.push({ t: "오행 보충 팁", s: 0, x: OH_TIP[p.yongsin] });
-    return wrap(title, pd, rows, s < 0 ? "오늘은 몸이 먼저 말을 걸어 오는 날입니다. 일정을 하나 덜어내고 일찍 쉬세요." : s > 0 ? "컨디션이 좋은 날입니다. 밀린 운동과 일을 처리하기 좋습니다." : "평범한 컨디션입니다. 평소 루틴을 지키는 것만으로 충분합니다.");
+    return wrap(title, pd, rows, s <= -3 ? "오늘은 몸이 먼저 말을 걸어 오는 날입니다. 일정을 하나 덜어내고 일찍 쉬세요." : s > 0 ? "컨디션이 좋은 날입니다. 밀린 운동과 일을 처리하기 좋습니다." : "평범한 컨디션입니다. 평소 루틴을 지키는 것만으로 충분합니다.");
   }
 
   if (key === "job") {
@@ -412,8 +414,9 @@ function buildConsult(key, p, isMale, t, pd) {
     pd.ss.filter(x => x.name === "역마살").forEach(x => rows.push({ t: "역마살", s: 2, x: "이동·출장·외근에 좋은 날 — 움직이며 일이 풀린다" }));
     pd.ss.filter(x => x.name === "천을귀인").forEach(x => rows.push({ t: "천을귀인", s: 3, x: "윗사람·귀인의 도움이 따르는 날 — 부탁·협조를 청해도 잘 들어진다" }));
     if (pd.rel === "충") rows.push({ t: "일지 충", s: -3, x: "현장·자리가 흔들리는 날 — 이동·변경은 두 번 확인" });
-    if (w) { const js = w.aspects.filter(x => x.who === whoIdx && x.t.key === "Sun"); js.filter(x => x.a.s > 0).forEach(x => rows.push({ t: "태양 조화", s: 2, x: "오늘의 태양이 내 차트와 조화 — 인정·활력이 따르는 날" })); }
-    return wrap(title, pd, rows, rows.some(x => x.s >= 2) ? "일의 기운이 살아 있는 날입니다. 밀린 중요 일을 오늘 배치하세요." : "특별한 직업 기운 없는 날입니다. 루틴을 지키며 준비하는 게 이득입니다.");
+    if (w) { const sun = w.aspects.find(x => x.who === whoIdx && x.t.key === "Sun" && x.a.s > 0 && Math.abs(x.diff - x.a.ang) <= SYNC_ORB); if (sun) rows.push({ t: `태양 조화 (내 ${sun.n.ko})`, s: 2, x: "오늘의 태양이 내 차트와 조화 — 인정·활력이 따르는 날" }); } // 정확한 각(±2°)만 — 넓은 각은 2주 넘게 매일 떴음
+    const js = rows.reduce((a, x) => a + x.s, 0);
+    return wrap(title, pd, rows, js < 0 ? "일에서 부담이나 변동이 생기기 쉬운 날입니다. 새로 벌이기보다 확인과 마무리에 쓰세요." : js >= 3 ? "일의 기운이 살아 있는 날입니다. 밀린 중요 일을 오늘 배치하세요." : "무난하게 일하기 좋은 날입니다. 하던 일을 차분히 이어 가세요.");
   }
 
   if (key === "week") {
@@ -434,6 +437,7 @@ function buildConsult(key, p, isMale, t, pd) {
 
   if (key === "year") {
     title = `년 운세 — ${Y}년의 큰 흐름`;
+    const yrN = Y === today().getFullYear() ? "올해" : `${Y}년`;
     const yg = getYearGZ(Y), ySs = shiShen(p.dmGan, yg.gan), yRel = zaRel(JI_K[p.dmJi], JI_K[yg.ji]);
     rows.push({ t: `세운 ${yg.hanja}년 — 일간에 ${ySs}`, s: SS_TONE[ySs], x: SS_DAY[ySs][2] });
     if (yRel) rows.push({ t: `년지와 내 일지 ${yRel}`, s: yRel === "육합" || yRel === "삼합" ? 6 : yRel === "충" ? -6 : -3, x: REL_DAY[yRel] || "" });
@@ -449,14 +453,14 @@ function buildConsult(key, p, isMale, t, pd) {
       rows.push({ t: `강약과 세운 — ${p.strength.kind} × ${ySs}`, s: fit, x: fit > 0 ? (p.strength.kind === "신강" ? "힘이 넘치는 사주에 쓸 곳(재성·식상·관성)이 오는 해 — 벌이고 성과를 내기 좋다" : "기운이 약한 사주에 돕는 힘(인성·비겁)이 오는 해 — 사람과 배움에 기대면 커진다") : fit < 0 ? (p.strength.kind === "신강" ? "이미 강한 기운이 더 쌓이는 해 — 고집·충돌을 조심하고 베푸는 쪽으로" : "약한 기운을 쓰게 만드는 해 — 무리한 확장보다 체력·건강 관리 먼저") : "균형 잡힌 사주라 세운의 영향이 크게 치우치지 않는다" });
     }
     const [ty, ny] = yearToneSeries(p, Y, 2);
-    rows.push({ t: `내년 ${ny.y}년 ${ny.gz} 흐름`, s: Math.round((ny.tone - ty.tone) * 2), x: ny.tone > ty.tone ? "올해보다 기운이 오르는 해 — 올해는 준비, 내년에 펼치기" : ny.tone < ty.tone ? "올해보다 기운이 꺾이는 해 — 큰 일은 올해 안에 마무리" : "올해와 비슷한 흐름이 이어진다" });
+    rows.push({ t: `다음 해 ${ny.y}년 ${ny.gz} 흐름`, s: Math.round((ny.tone - ty.tone) * 2), x: ny.tone > ty.tone ? `${yrN}보다 기운이 오르는 해 — ${yrN}에는 준비하고 다음 해에 펼치기` : ny.tone < ty.tone ? `${yrN}보다 기운이 꺾이는 해 — 큰 일은 ${yrN} 안에 마무리` : `${josa(yrN, "과", "와")} 비슷한 흐름이 이어진다` });
     const warnM = months.filter(x2 => x2.lTags.includes("일지 충")).map(x2 => x2.m + "월");
     if (warnM.length) rows.push({ t: "조심할 달(일지 충)", s: -2, x: `${warnM.join("·")} — 생활·관계가 흔들리기 쉬운 달, 큰 결정은 피하기` });
     const star = n => "★".repeat(n) + "☆".repeat(5 - n);
     const table = `<div class="card"><div class="sec-t">${Y}년 월별 리포트 <small>(절기 기준 월운 · 재물·애정 ★5)</small></div>
       <table class="mini-tbl" style="width:100%;font-size:12.5px"><tr><td><b>월</b></td><td><b>월주·십신</b></td><td><b>재물</b></td><td><b>애정</b></td><td><b>표시</b></td></tr>
       ${months.map(x2 => `<tr><td>${x2.m}월</td><td>${x2.gz.hanja} · ${x2.sg}</td><td style="color:var(--gold2)">${star(x2.wealth)}</td><td style="color:#e88aa6">${star(x2.love)}</td><td style="color:var(--sub)">${esc([...new Set([...x2.wTags, ...x2.lTags])].join(" · "))}</td></tr>`).join("")}</table></div>`;
-    return wrap(title, pd, rows, `올해는 '${toneWord(ySs)}'의 기운이 큰 물결입니다. 좋은 달에 중요한 일을 배치하고, ${yRel === "충" ? "년지 충의 해라 변동을 계획적으로 받아들이세요." : "흐름이 꺾이는 달(일지 충월)만 피하면 무난합니다."}`) + table;
+    return wrap(title, {}, rows, `${yrN === "올해" ? "올해는" : yrN + "은"} '${toneWord(ySs)}'의 기운이 큰 물결입니다. 좋은 달에 중요한 일을 배치하고, ${yRel === "충" ? "년지 충의 해라 변동을 계획적으로 받아들이세요." : "흐름이 꺾이는 달(일지 충월)만 피하면 무난합니다."}`) + table;
   }
   return "";
 }

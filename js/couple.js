@@ -21,10 +21,10 @@ function renderCouple() {
   const rows = OHS.map(o => `<div class="oh-bar-row"><span class="lb">${o}</span>
       <div class="oh-bar"><i style="width:${(p1.cnt[o] / maxC * 100).toFixed(0)}%;background:${OH_COLOR[o]};opacity:.9"></i></div><span class="ct">${p1.cnt[o]}</span></div>
     <div class="oh-bar-row" style="margin-left:34px"><div class="oh-bar"><i style="width:${(p2.cnt[o] / maxC * 100).toFixed(0)}%;background:${OH_COLOR[o]};opacity:.55"></i></div><span class="ct">${p2.cnt[o]}</span></div>`).join("");
-  const lack1 = OHS.reduce((a, b) => p1.cnt[a] <= p1.cnt[b] ? a : b), lack2 = OHS.reduce((a, b) => p2.cnt[a] <= p2.cnt[b] ? a : b);
+  const lack = p => ohLack(p).map(o => `<b style="color:${OH_COLOR[o]}">${o}</b>`).join("·");
   $("coupleOh").innerHTML = `<div class="card"><div class="sec-t">오행 균형 비교 <small>— 위: ${esc(p1.name)}, 아래(연한 바): ${esc(p2.name)}</small></div>${rows}
     <div style="margin-top:10px;font-size:13px;color:var(--sub)">
-      ${esc(josa(p1.name, "이", "가"))} 부족한 오행 <b style="color:${OH_COLOR[lack1]}">${lack1}</b> / ${esc(josa(p2.name, "이", "가"))} 부족한 오행 <b style="color:${OH_COLOR[lack2]}">${lack2}</b> —
+      ${esc(josa(p1.name, "이", "가"))} 부족한 오행 ${lack(p1)} / ${esc(josa(p2.name, "이", "가"))} 부족한 오행 ${lack(p2)} —
       서로의 다수 오행이 상대의 부족 오행이면 채워주는 궁합입니다.</div>
 </div>`;
 

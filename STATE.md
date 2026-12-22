@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 전문 사이트 비교 보강(택일·시간대별 운세·행운·주역 엽전점·타로 배열/기록) + 원진살 표·득령·개인 점수 버그 수정
-- 캐시 버전: sw CACHE `hanyeon-v66` / index `?v` — engine 41 · app 42 · chart 23 · couple 22 · daily 35 · western 40 · consult 30 · luck 22 · tojeong 35 · tarot 38 · shinjeom 34 · iching 1 · pickday 1 · selftest 42 · style 11
+- 최신 커밋: `git log -1` 참고 — 나머지 메뉴 버그 점검(이별 상담 쏠림·출생 시각 무시·음력 생일·커플 전환 시 이전 결과 남음 등) 수정
+- 캐시 버전: sw CACHE `hanyeon-v67` / index `?v` — engine 42 · app 43 · chart 24 · couple 23 · daily 35 · western 41 · consult 31 · luck 22 · tojeong 35 · tarot 38 · shinjeom 34 · iching 1 · pickday 1 · selftest 43 · style 11
 
 ## 현재 위치
 

@@ -15,8 +15,8 @@ const ASPECTS = [
   { ang: 180, orb: 8, ko: "대립(Opposition)", mean: "강한 끌림과 함께 오는 긴장 — 자석 같은 인연", s: 3 }
 ];
 
-function planetPositions(list, date, exact) { // exact: 명왕성도 정밀 계산(출생 차트처럼 한 번만 구할 때 — 보간은 격자 2점이 필요해 오히려 2배) // 행성 목록의 황경 위치(별자리·원소 포함) — 달은 특수 계산
-  const A = window.Astronomy, d = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
+function planetPositions(list, date, exact) { // exact: 넘긴 시각 그대로(아니면 그날 정오) + 명왕성도 정밀 계산(출생 차트처럼 한 번만 구할 때 — 보간은 격자 2점이 필요해 오히려 2배) // 행성 목록의 황경 위치(별자리·원소 포함) — 달은 특수 계산
+  const A = window.Astronomy, d = exact ? date : new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
   return list.map(x => {
     let elon;
     if (x.key === "Moon") elon = A.EclipticGeoMoon(d).lon;
@@ -37,8 +37,7 @@ function plutoElon(d) {
   if (e1 - e0 > 180) e1 -= 360; else if (e0 - e1 > 180) e1 += 360; // 0°/360° 경계
   return ((e0 + (e1 - e0) * f) % 360 + 360) % 360;
 }
-const natalDate = p => new Date(p.profile.y, p.profile.m - 1, p.profile.d, p.profile.h === "" ? 12 : +p.profile.h, +p.profile.mi || 0, 0);
-function westPositions(p) { return planetPositions(WEST_PLANETS, natalDate(p)); }
+function westPositions(p) { return planetPositions(WEST_PLANETS, p.birth, true); } // 태어난 시각 그대로 — 달은 하루 13° 움직여 정오로 계산하면 최대 6.6° 어긋난다
 
 function renderWestern() {
   const p1 = ST.p1, p2 = ST.p2, zc = zodiacCouple(p1.zodiac, p2.zodiac);
@@ -65,7 +64,7 @@ function renderWestern() {
   const prT = (p, pos) => `<div class="card"><div class="sec-t">${esc(p.name)}의 행성 위치</div><table class="mini-tbl">
     ${pos.map(x => `<tr><td>${x.ko} <small>(${x.mean})</small></td><td><b>${x.elon.toFixed(1)}°</b> · ${esc(x.sign)}${p.profile.h === "" ? ' <small>(시간 모름 — 정오 근사)</small>' : ""}</td></tr>`).join("")}</table></div>`;
   const marks = [];
-  let score = 50;
+  let score = 38; // 각 점수가 대부분 +라 평균 +19가 붙는다 — 보통 커플이 57점쯤 되게 맞춤(예전엔 90%가 55점 이상)
   for (const a of pos1) for (const b of pos2) {
     let diff = Math.abs(a.elon - b.elon) % 360; if (diff > 180) diff = 360 - diff;
     const asp = ASPECTS.find(x => Math.abs(diff - x.ang) <= x.orb);
@@ -174,7 +173,7 @@ function investTransits(date) { // 그날의 투자 행성 위치 (날짜당 1�
   return INVEST_CACHE.get(k);
 }
 function natalFullOf(p) { // 출생 차트의 투자 행성 위치 (사람당 1회 계산 후 캐시)
-  if (!NATAL_FULL_CACHE.has(p)) NATAL_FULL_CACHE.set(p, planetPositions(INVEST_PLANETS, natalDate(p), true));
+  if (!NATAL_FULL_CACHE.has(p)) NATAL_FULL_CACHE.set(p, planetPositions(INVEST_PLANETS, p.birth, true));
   return NATAL_FULL_CACHE.get(p);
 }
 // 그 사람 기준 오늘의 투자 기운 — 투자 행성 × 본인 투자 행성의 16쌍 각을 합산(조화 +, 긴장 −)

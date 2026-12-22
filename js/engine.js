@@ -97,6 +97,7 @@ function calcPerson(p) {
   const chk = new Date(solar.getYear(), solar.getMonth() - 1, solar.getDay());
   if (chk.getMonth() !== solar.getMonth() - 1) throw new Error("존재하지 않는 날짜입니다.");
   if (p.cal === "solar" && (solar.getMonth() !== p.m || solar.getDay() !== p.d)) throw new Error("존재하지 않는 날짜입니다.");
+  const born = solar; // 보정 전 실제 태어난 양력 날짜·시각 — 행성·별자리·대운·토정비결은 이것을 쓴다(30분 보정은 네 기둥에만)
   if (known) solar = Solar.fromDate(new Date(solar.getYear(), solar.getMonth() - 1, solar.getDay(), solar.getHour(), solar.getMinute() - 30)); // 서울 태양시 보정
   const ec = solar.getLunar().getEightChar();
   const names = ["년주", "월주", "일주", "시주"];
@@ -134,9 +135,10 @@ function calcPerson(p) {
     ilju: GAN_K[dm.gan] + JI_K[dm.ji] + " (" + dm.hanja + ")",
     jaeOh: OH_KEUK[GAN_OH[dm.gan]],       // 남자 기준 여자=재성
     gwanOh: ohKeukMe(GAN_OH[dm.gan]),     // 여자 기준 남자=관성
-    solarYmd: solar.toYmd(),
-    lunarYmd: (() => { const L = solar.getLunar(); return `${L.getYear()}년 ${L.getMonth() < 0 ? "윤" : ""}${Math.abs(L.getMonth())}월 ${L.getDay()}일`; })(),
-    zodiac: zodiacSign(solar.getYear(), solar.getMonth(), solar.getDay())
+    birth: new Date(born.getYear(), born.getMonth() - 1, born.getDay(), born.getHour(), born.getMinute()),
+    solarYmd: born.toYmd(),
+    lunarYmd: (() => { const L = born.getLunar(); return `${L.getYear()}년 ${L.getMonth() < 0 ? "윤" : ""}${Math.abs(L.getMonth())}월 ${L.getDay()}일`; })(),
+    zodiac: zodiacSign(born.getYear(), born.getMonth(), born.getDay())
   };
 }
 
@@ -201,8 +203,8 @@ function dailySync(p1, p2, date) {
   if ([r1, r2].some(x => x && x.r === "충") && (i1 === -1 || i2 === -1)) { flags.danger = true; reasons.push({ t: "최고 위험일(⚡)", s: 0, x: "일지 충과 일간 극이 겹치는 날 — 만나거나 통화할 때 감정이 가장 부딪히기 쉬운 날. 예민한 이야기는 미루고 말투를 부드럽게" }); }
 
   // 5) 용신(부족 오행)이 들어오는 날
-  if (D === p1.yongsin) { score += 6; reasons.push({ t: "남자의 용신일", s: +6, x: `남자 사주에 가장 부족한 ${p1.yongsin} 오행이 그날에 들어옴 — 균형이 맞아가는 날` }); }
-  if (D === p2.yongsin) { score += 6; reasons.push({ t: "여자의 용신일", s: +6, x: `여자 사주에 가장 부족한 ${p2.yongsin} 오행이 그날에 들어옴 — 여자의 컨디션이 좋아지는 날` }); }
+  if (D === p1.yongsin) { score += 6; reasons.push({ t: "남자의 용신일", s: +6, x: `남자 사주에 필요한 ${p1.yongsin} 오행이 그날에 들어옴 — 균형이 맞아가는 날` }); }
+  if (D === p2.yongsin) { score += 6; reasons.push({ t: "여자의 용신일", s: +6, x: `여자 사주에 필요한 ${p2.yongsin} 오행이 그날에 들어옴 — 여자의 컨디션이 좋아지는 날` }); }
 
   // 7) 신살 — 도화(끌림)·천을귀인
   const ss1 = shinsalOf(p1.dmGan, p1.dmJi, d.ji), ss2 = shinsalOf(p2.dmGan, p2.dmJi, d.ji);
@@ -226,6 +228,7 @@ function dailySync(p1, p2, date) {
 }
 
 // ---------- 일주×일주 고정 궁합 ----------
+const ohLack = p => OHS.filter(o => p.cnt[o] === Math.min(...Object.values(p.cnt))), ohMost = p => OHS.filter(o => p.cnt[o] === Math.max(...Object.values(p.cnt)));
 function coupleFixed(p1, p2) {
   const parts = [];
   let score = 50;
@@ -259,12 +262,10 @@ function coupleFixed(p1, p2) {
   else parts.push({ t: "일지 관계", v: "특별한 관계 없음", s: 0, x: "일지 사이에 합·충이 없어 서로의 삶터를 침범하지 않는 편안한 거리입니다." });
 
   // 오행 균형 — 서로의 부족을 채우는가
-  const p1Lack = Object.entries(p1.cnt).sort((a, b) => a[1] - b[1])[0][0];
-  const p2Lack = Object.entries(p2.cnt).sort((a, b) => a[1] - b[1])[0][0];
-  const p2Max = Object.entries(p2.cnt).sort((a, b) => b[1] - a[1])[0][0];
-  const p1Max = Object.entries(p1.cnt).sort((a, b) => b[1] - a[1])[0][0];
-  if (p2Max === p1Lack && p2Lack !== p1Lack) { score += 10; parts.push({ t: "오행 보완 — 여자가 남자를 채움", v: `남자의 부족 ${p1Lack} ← 여자의 다수 ${p2Max}`, s: 10, x: `남자 사주에 부족한 ${p1Lack} 오행이 여자에게 많습니다. 여자가 곁에 있으면 남자의 균형이 잡히는 구조입니다.` }); }
-  if (p1Max === p2Lack && p1Lack !== p2Lack) { score += 10; parts.push({ t: "오행 보완 — 남자가 여자를 채움", v: `여자의 부족 ${p2Lack} ← 남자의 다수 ${p1Max}`, s: 10, x: `여자 사주에 부족한 ${p2Lack} 오행이 남자에게 많습니다. 남자가 곁에 있으면 여자의 균형이 잡히는 구조입니다.` }); }
+  // 가장 적은·많은 오행이 여럿이면 모두 본다(예전엔 목화토금수 순서로 앞의 하나만 봐서 보완을 놓쳤음)
+  const p1Lack = ohLack(p1).filter(o => ohMost(p2).includes(o)).join("·"), p2Lack = ohLack(p2).filter(o => ohMost(p1).includes(o)).join("·");
+  if (p1Lack) { score += 10; parts.push({ t: "오행 보완 — 여자가 남자를 채움", v: `남자의 부족 ${p1Lack} ← 여자의 다수 ${p1Lack}`, s: 10, x: `남자 사주에 부족한 ${p1Lack} 오행이 여자에게 많습니다. 여자가 곁에 있으면 남자의 균형이 잡히는 구조입니다.` }); }
+  if (p2Lack) { score += 10; parts.push({ t: "오행 보완 — 남자가 여자를 채움", v: `여자의 부족 ${p2Lack} ← 남자의 다수 ${p2Lack}`, s: 10, x: `여자 사주에 부족한 ${p2Lack} 오행이 남자에게 많습니다. 남자가 곁에 있으면 여자의 균형이 잡히는 구조입니다.` }); }
 
   // 도화 — 상대 일지가 남자의 도화지인가 (끌림)
   if (DOWHWA[JI_K[p1.dmJi]] === JI_K[p2.dmJi]) { score += 10; parts.push({ t: "끌림 — 도화 인연", v: "여자의 일지가 남자의 도화지", s: 10, x: "여자의 일지가 남자의 도화(桃花) 자리 — 본능적인 끌림과 매력을 느끼는 인연입니다." }); }
@@ -486,18 +487,20 @@ function breakupAnalysis(p1, p2, brokeYmd, asOf) { // asOf: 기준일(운세 상
     if (zaRel(JI_K[d.ji], JI_K[p1.dmJi]) === "육합" || zaRel(JI_K[d.ji], JI_K[p2.dmJi]) === "육합") bond++;
     else if (zaRel(JI_K[d.ji], JI_K[p2.dmJi]) === "삼합" || zaRel(JI_K[d.ji], JI_K[p1.dmJi]) === "삼합") bond++;
   }
-  const flow = Math.max(0, Math.min(100, 50 + bond * 6 - sep * 6)); // 최근 흐름
+  // 합(육합·삼합)이 충·원진보다 원래 자주 온다(하루 평균 차이 0.18) — 그 평균을 50점으로 둔다. 예전 식은 날이 쌓이기만 해도 100점이 되어 누구나 '회복 가능'이었음(2026-12-22)
+  const spanDays = Math.max(1, Math.round((t - start) / 86400000) + 1);
+  const flow = Math.max(0, Math.min(100, Math.round(50 + ((bond - sep) / spanDays - 0.18) * 150))); // 최근 흐름
   // 앞 90일 스캔 — 연락·재회 유리한 날
   const days = [];
   let d2 = t;
   for (let i = 0; i < 90; i++) { days.push(reunionScore(p1, p2, d2)); d2 = addDays(d2, 1); }
   const top = days.filter(x => x.score >= 6).sort((a, b) => b.score - a.score).slice(0, 5);
   const recoveryDays = days.filter(x => x.score >= 6).length;
-  const chance = Math.max(0, Math.min(100, recoveryDays * 2.5));
+  const chance = Math.max(0, Math.min(100, 50 + (recoveryDays - 38) * 4)); // 90일 중 평균 38일이 50점
   const final = Math.max(0, Math.min(100, Math.round(c.score * 0.5 + flow * 0.25 + chance * 0.25)));
-  const level = final >= 55 ? { k: "recover", label: "인연이 끝나지 않았습니다 — 회복 가능" }
-    : final >= 42 ? { k: "time", label: "시간이 필요한 상태입니다" }
-    : { k: "end", label: "계산상 끝난 인연입니다" };
+  const level = final >= 65 ? { k: "recover", short: "회복 가능", label: "인연이 끝나지 않았습니다 — 회복 가능" }
+    : final >= 53 ? { k: "time", short: "시간 필요", label: "시간이 필요한 상태입니다" }
+    : { k: "end", short: "연결 약함", label: "계산상 연결이 약한 인연입니다" };
   // 월별 — 남자 재성월과 여자 관성월이 동시에 드는 달(재회·연락 기운 겹침)
   const months = [];
   for (let i = 0; i < 12; i++) {
