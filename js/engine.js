@@ -181,7 +181,7 @@ function calcPerson(p) {
     corr, born, birthAt, termAt, // termAt 절기 비교용(대운) · born 태어난 양력(한국 시계) · birthAt 그 순간(행성 계산용)
     solarYmd: born.toYmd(),
     lunarYmd: (() => { const L = toKoreanLunar(born.getYear(), born.getMonth(), born.getDay()); return `${L.y}년 ${L.m < 0 ? "윤" : ""}${Math.abs(L.m)}월 ${L.d}일`; })(),
-    zodiac: zodiacSign(born.getYear(), born.getMonth(), born.getDay())
+    zodiac: window.Astronomy ? ZODIAC[Math.floor(Astronomy.SunPosition(birthAt).elon / 30) % 12] : zodiacSign(born.getYear(), born.getMonth(), born.getDay()) // 경계일은 해마다 달라 태양의 실제 위치로 — 날짜표는 라이브러리가 없을 때만
   };
 }
 
@@ -596,6 +596,11 @@ const ZODIAC = [
   { name: "물병자리", el: "바람", from: [1, 20], to: [2, 18] },
   { name: "물고기자리", el: "물", from: [2, 19], to: [3, 20] }
 ];
+// 대운 9개 [{gz, a(시작 나이, 세는나이)}] — gen 1 남자·0 여자
+function daYunOf(p, gen) {
+  const late = p.born.getYear() - p.termAt.getYear(); // 1월 1일 0시대 출생은 절기 비교용 시각이 전해라 나이가 한 살 많아진다
+  return p.termAt.getLunar().getEightChar().getYun(gen).getDaYun(9).map(x => ({ gz: x.getGanZhi(), a: x.getStartAge() - late })).filter(x => x.gz);
+}
 function zodiacSign(y, m, d) {
   const md = m * 100 + d;
   for (const z of ZODIAC) {

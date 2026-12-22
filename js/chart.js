@@ -68,8 +68,7 @@ function coupleSeriesHTML() {
 
 function daYunHTML(p, gen) {
   try {
-    const dy = p.termAt.getLunar().getEightChar().getYun(gen).getDaYun(9);
-    const rows = dy.map(x => ({ gz: x.getGanZhi(), a: x.getStartAge() })).filter(x => x.gz);
+    const rows = daYunOf(p, gen);
     // 현재 나이에 해당하는 대운 강조
     const nowAge = new Date().getFullYear() - p.born.getYear() + 1;
     const cur = rows.find(x => nowAge >= x.a && nowAge < x.a + 10);

@@ -210,6 +210,11 @@ async function selfTest() {
   const ip = mi => calcPerson({ name: "x", y: 2024, m: 2, d: 4, cal: "solar", leap: false, h: "17", mi }).pillars.slice(0, 2).map(x => x.hanja).join("");
   eq(ip(20), "癸卯乙丑", "입춘 직전"); eq(ip(35), "甲辰丙寅", "입춘 직후");
 
+  // 23) 대운 시작 나이(1월 1일 0시대)·별자리 경계 — 2018-11-22 한국 시각 18:01에 태양이 사수자리로
+  const jan = h => daYunOf(calcPerson({ name: "x", y: 1951, m: 1, d: 1, cal: "solar", leap: false, h, mi: 20 }), 1)[0].a;
+  eq(jan("0"), jan("1"), "1월 1일 0시 대운 나이");
+  if (window.Astronomy) eq(["17", "19"].map(h => calcPerson({ name: "x", y: 2018, m: 11, d: 22, cal: "solar", leap: false, h, mi: 0 }).zodiac.name).join(), "전갈자리,사수자리", "별자리 경계");
+
   // 분포 요약(참고용)
   const dist = { peak: 0, good: 0, normal: 0, care: 0, bad: 0 };
   d = new Date(2026, 10, 15, 12);
