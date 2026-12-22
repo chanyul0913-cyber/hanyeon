@@ -78,6 +78,7 @@ function saveIcs(days) {
   if (!L.length) { alert("오늘 이후로 넣을 날짜가 없습니다."); return; }
   saveFile(`합연-좋은날-${L[0].date}.ics`, "text/calendar;charset=utf-8", icsText(L));
 }
+const icsConsult = () => saveIcs(ST.monthTop || []);
 const icsPick = () => saveIcs(ST.pickTop || []);
 const icsMonth = () => saveIcs((ST.calData || []).filter(x => x.grade.k === "peak" || x.flags.danger).map(x => x.flags.danger
   ? { date: x.date, key: "danger", title: "합연 ⚡ 말조심하는 날", desc: "예민한 이야기는 미루고 말투를 부드럽게" }

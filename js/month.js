@@ -90,11 +90,12 @@ function buildMonth(key, p, isMale, t) {
     + blank.repeat((7 - (lead + days.length) % 7) % 7);
   // 좋은 날·조심할 날 — 이번 달이면 지난 날은 빼고 고른다
   const now = Math.floor(todayN / 100) === y * 100 + m, left = now ? days.filter(x => x.date >= todayN) : days;
-  const why = (x, dir) => [...new Set(x.why.filter(r => !r.s || r.s * dir > 0).map(r => r.t.replace(/^.*: /, "").replace(/ ?\((?!고변동)[^)]*\)/g, "")))].slice(0, 3).join(" · ");
+  const why = (x, dir) => [...new Set(x.why.filter(r => !r.s || r.s * dir > 0).map(r => r.t.replace(/^.*: /, "").replace(/ ?\((?!고변동).*$/, "")))].slice(0, 3).join(" · ") || (dir > 0 ? "두루 무난하게 좋은 날" : "도와주는 기운이 적은 날");
   const best = left.filter(x => x.k === "hi").sort((a, b) => b.s - a.s || a.date - b.date).slice(0, 3), worst = left.filter(x => x.k === "lo").sort((a, b) => a.s - b.s || a.date - b.date).slice(0, 3);
   const none = `<div class="reason"><div class="rx">${now ? "이달 남은 날 중에는 없습니다." : "이달에는 없습니다."}</div></div>`;
   const parts = [["초순", 0, 10], ["중순", 10, 20], ["하순", 20, 31]].map(([n, a, b]) => ({ n, s: avgOf(days.slice(a, b)) })), top = parts.reduce((a, b) => b.s > a.s ? b : a), even = top.s - Math.min(...parts.map(x => x.s)) < (T.sign ? 1 : 3);
-  const title = asMonth(CONSULT_MENU.find(x => x[0] === key)[2]);
+  const [, ic, menu] = CONSULT_MENU.find(x => x[0] === key), title = asMonth(menu);
+  ST.monthTop = [...best, ...worst].sort((a, b) => a.date - b.date).map(x => ({ date: x.date, key: `m-${key}-${x.k}`, title: `합연 ${ic} ${menu} ${x.k === "hi" ? "좋은 날" : "조심할 날"}`, desc: why(x, x.k === "hi" ? 1 : -1) })); // 달력에 넣기(transfer.js)
   return `<div class="card gold"><div class="sec-t">${title} — ${y}년 ${m}월 <small>${esc(p.name)}${key === "all" ? ` · ${mp.score}점 · ${mp.grade.label}` : ""}</small></div>
     <div class="reason" style="border-left-color:var(--gold)"><b>좋은 날 ${hi.length}일 · 조심할 날 ${lo.length}일</b><div class="rx">${esc(T.ad[lv])}</div></div>
     ${rows.map(x => x.s ? scoreRow(x) : `<div class="reason"><span class="rt">${esc(x.t)}</span><div class="rx">${esc(x.x)}</div></div>`).join("")}
@@ -103,7 +104,24 @@ function buildMonth(key, p, isMale, t) {
     <div class="reason" style="margin-top:10px"><b>${even ? "한 달 내내 고르게 흘러갑니다" : top.n + "이 가장 좋습니다"}</b><div class="rx">${parts.map(x => `${x.n} 평균 ${num(x.s)}`).join(" · ")}</div></div>
     <div class="sec-t">${now ? "남은 날 중 " : ""}좋은 날</div>${best.map(x => dayBtn(x, why(x, 1))).join("") || none}
     <div class="sec-t">${now ? "남은 날 중 " : ""}조심할 날</div>${worst.map(x => dayBtn(x, why(x, -1))).join("") || none}
+    ${ST.monthTop.length ? `<div style="text-align:center;margin:10px 0"><button onclick="icsConsult()">📅 이 날들을 휴대폰 달력에 넣기</button></div>` : ""}
+    ${monthCompareHTML(key, p, isMale, t, days)}
     <div class="note">달의 기운은 절기 기준이라 매달 초(5~8일 무렵까지)는 앞 달의 기운이 남아 있습니다. 하루 점수는 일별 보기와 같은 계산입니다.${key === "stock" ? " ⚠️ 재미용 참고이며 <b>투자 판단이나 매매 권유가 아닙니다</b>. 투자 결정과 책임은 본인에게 있습니다." : ""}</div></div>`;
+}
+// 고른 달부터 6개월 비교 — 좋은 날에서 조심할 날을 뺀 수가 가장 큰 달을 고른다
+const MONTH_CMP = 6;
+function monthCompare(key, p, isMale, t, first) {
+  return Array.from({ length: MONTH_CMP }, (_, i) => new Date(t.getFullYear(), t.getMonth() + i, 1, 12)).filter(d => d.getFullYear() <= 2100).map((d, i) => {
+    const days = i ? monthScan(key, p, isMale, d) : first, n = k => days.filter(x => x.k === k).length;
+    return { d, len: days.length, hi: n("hi"), lo: n("lo"), gap: n("hi") - n("lo") };
+  });
+}
+function monthCompareHTML(key, p, isMale, t, first) {
+  const L = monthCompare(key, p, isMale, t, first); if (L.length < 2) return "";
+  const top = L.reduce((a, b) => b.gap > a.gap ? b : a), even = top.gap - Math.min(...L.map(x => x.gap)) <= 2, name = x => `${x.d.getFullYear()}년 ${x.d.getMonth() + 1}월`;
+  return `<div class="sec-t">이달부터 ${L.length}개월 비교 <small>누르면 그 달로</small></div>
+    <div class="reason"><b>${even ? "달마다 비슷합니다" : `${name(top)}이 가장 좋습니다`}</b></div>
+    ${L.map((x, i) => `<div class="hour-row ${i ? "" : "now"}" role="button" tabindex="0" style="cursor:pointer" onclick="setConsultMonth(${x.d.getFullYear() * 100 + x.d.getMonth() + 1})"><span class="hr-t"><b>${x.d.getMonth() + 1}월</b><small>${x.d.getFullYear()}년</small></span><span class="hr-bar" style="display:flex"><i style="width:${x.hi / x.len * 100}%;background:var(--good)"></i><i style="width:${x.lo / x.len * 100}%;background:var(--bad);margin-left:auto"></i></span><b class="hr-s">${!even && x === top ? "⭐" : ""}</b><small class="hr-x">좋은 날 ${x.hi}일 · 조심할 날 ${x.lo}일</small></div>`).join("")}`;
 }
 const luckText = tags => tags.length ? tags.map(x => WHY[x] || x).join(" · ") : "특별한 기운이 없는 평범한 달";
 
