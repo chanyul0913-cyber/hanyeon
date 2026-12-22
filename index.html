@@ -130,6 +130,7 @@
   <div class="modal-card">
     <div class="modal-hd"><b>두 사람의 생년월일 설정</b><button class="modal-x" data-close>✕</button></div>
     <div class="chips" id="savedList" style="margin-bottom:10px"></div>
+    <div class="chips" style="margin-bottom:10px"><span style="color:var(--sub);font-size:12.5px;align-self:center">다른 기기로 옮기기</span><button type="button" onclick="exportData()" style="font-size:12px;padding:3px 8px">⬆️ 내보내기</button><button type="button" onclick="document.getElementById('importFile').click()" style="font-size:12px;padding:3px 8px">⬇️ 가져오기</button><input type="file" id="importFile" accept=".json,application/json" onchange="importData(this)" hidden></div>
     <p class="modal-note">기준: 왼쪽은 남자, 오른쪽은 여자 — 남·여 커플 구조(남자의 재성=여자 운, 여자의 관성=남자 운)로 해석합니다. 누가 입력하든 남자는 남자 칸, 여자는 여자 칸에 넣으세요. 입력 정보는 이 브라우저에만 저장됩니다.</p>
     <div class="grid2">
       <form id="form1" class="person-form" onsubmit="return false">
@@ -165,19 +166,20 @@
 
 <script src="js/vendor/lunar.js"></script>
 <script src="js/vendor/astronomy.js"></script>
-<script src="js/engine.js?v=43"></script>
+<script src="js/engine.js?v=44"></script>
 <script src="js/app.js?v=43"></script>
-<script src="js/chart.js?v=24"></script>
-<script src="js/couple.js?v=24"></script>
-<script src="js/daily.js?v=35"></script>
+<script src="js/chart.js?v=25"></script>
+<script src="js/couple.js?v=25"></script>
+<script src="js/daily.js?v=36"></script>
 <script src="js/western.js?v=42"></script>
 <script src="js/luck.js?v=22"></script>
 <script src="js/tojeong.js?v=36"></script>
 <script src="js/tarot.js?v=38"></script>
 <script src="js/shinjeom.js?v=34"></script>
 <script src="js/iching.js?v=1"></script>
-<script src="js/pickday.js?v=1"></script>
+<script src="js/pickday.js?v=2"></script>
+<script src="js/transfer.js?v=1"></script>
 <script src="js/consult.js?v=31"></script>
-<script src="js/selftest.js?v=44"></script>
+<script src="js/selftest.js?v=45"></script>
 </body>
 </html>

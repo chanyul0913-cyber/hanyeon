@@ -25,6 +25,7 @@
 | `js/iching.js` | 신점 탭의 엽전점 — 척전법으로 주역 64괘(본괘·변효·지괘). 데이터 `GWAE64`는 [아래괘+위괘, 이름, 톤, 전체, 연애] 순서 | |
 | `js/pickday.js` | 시간대별 운세·택일(상담 메뉴)·오늘의 행운(홈) 화면. 계산은 engine.js | |
 | `js/consult.js` | 운세 상담 탭 (사람·날짜 선택 → 종합·심리·애정·연애·타로·재물·**주식**·건강·직업·주간·년간 11메뉴 아코디언 — engine.js `personDay` 등으로 계산, 날짜 clamp 1900~2100). 타로(타로운세 3장·이별 5장)는 tarot.js `drawTarotCards`(randN 난수)로 메뉴 열기·다시 뽑기·조건 변경 때마다 새로 섞고, 같은 조건의 다시 그리기에는 패 유지(`tarotSpread`). 종합에는 **십신 조합 해석**(천간·지지 십신 범주 15쌍 `COMBO` — 키는 ORDER 정렬 순서와 같아야 맞음), 주식운세는 `stockDay`(사주 재물×3+금성+느린 행성 배경(목성·토성·명왕성 합계를 ±4로 제한 — 한 각에 몇 달~몇 년 머물러 매일 같은 쪽으로 쏠리는 것 방지)+달 심리×1.5+판단 컨디션×1.5, 현물·파생 점수도 느린 행성은 ±2 이내, 임계 `STOCK_TH`·`SPOT_TH`·`DERIV_TH` 5,840일 분포 보정) + 7일 매매 타이밍 표, 이별·재회는 고른 날짜 기준(`breakupAnalysis` 4번째 인자 asOf), 년 운세는 **연간 리포트**(강약×세운·내년 비교·일지 충 달·12개월 표). 연애운세는 공통 속궁합(dailySync) + 고른 사람(나)·상대 각자의 personDay(이성 기운일·일지 합충·도화)를 함께 보여 남녀 결과가 달라야 한다 | |
+| `js/transfer.js` | 자료 옮기기(내보내기·가져오기 파일 — 가져온 값은 `cleanProfile`·`mergeData`로 다시 만들어 받음, id는 새로 부여)와 휴대폰 달력 파일(`icsText` — 택일 추천·이달 피크/위험, 이름은 넣지 않음) | |
 | `js/selftest.js` | 자가 점검 (`await selfTest()` 콘솔) | |
 | `tests/property-check.js` | 계산 불변식 전수 검증(Node 전용) — 지장간 본기·신살 표 완전성·60갑자 3년 연속·12운성 유니크·생극 일관·결정론·스캔 일치. `node tests/property-check.js` | |
 | `tests/global-names.js` | 전역 이름 충돌 검사(Node 전용) — 두 js 파일이 같은 최상위 function/const 이름을 정의하면 실패. `node tests/global-names.js` | |
@@ -42,7 +43,7 @@
 - 사주 계산은 오직 `js/engine.js`를 통해서만 — 개별 파일에서 직접 lunar.js 호출 금지. 계산 파일(engine·western·selftest)은 UI 파일(app.js)의 함수를 쓰지 않는다(공용 유틸 `josa`·`randN`은 engine.js, `esc`만 app.js). Node에서도 돌아야 하므로 window 의존은 라이브러리 노출(Solar·Lunar·LunarYear·Astronomy)만.
 - 일진(`getDayGZ`)은 lunar.js가 아니라 60일 주기 산수로 계산한다(속도 — 1년 스캔의 병목이었음). selftest가 1900~2100 표본을 lunar.js와 대조하므로 바꾸면 selftest로 확인.
 - 궁합 분석 탭의 향후 1년 계산은 화면을 먼저 그린 뒤 `setTimeout`으로 채운다(`YEAR_CACHE`로 같은 날 재사용).
-- 서울 태양시 30분 보정(동경 135° vs 127°) 규칙 유지.
+- 서울 태양시 보정은 `solarCorr`(engine.js) — 보통 30분, 서머타임(1948~51·1987~88) 90분, 표준시가 127.5°였던 1954~61년 0분(여름 60분). 값은 브라우저 표준시 자료(Asia/Seoul)에서 얻는다.
 - 시간을 모르면 시주를 계산하지 않는다(12:00 가정 표시 없이 `시주: 모름`).
 - 비밀번호 잠금 없음(사용자 요청으로 제거). 생년월일은 각 브라우저 localStorage에만 저장.
 - **그림문자**: 유니코드 13 이후 것(예: 동전·요술봉)은 윈도우 10 등에서 깨져 보이므로 쓰지 않는다(2026-12-22).

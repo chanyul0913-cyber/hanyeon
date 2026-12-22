@@ -27,6 +27,7 @@ function myeongbanCardHTML(p, gen) {
         <text x="${x2.x.toFixed(1)}" y="${x2.y.toFixed(1) - 6}" font-size="7" fill="#f0d98c" text-anchor="middle">${x2.s.gz}</text>`).join("")}
     </svg>`;
     return `<div class="card"><div class="sec-t">${esc(p.name)} 명반 <small>${esc(p.profile.name)} · ${p.solarYmd} (음력 ${esc(p.lunarYmd)})</small></div>
+      ${p.known && p.corr !== 30 ? `<div class="reason">태어난 때의 ${p.corr >= 60 ? "서머타임" : "옛 표준시"}을 반영해 시계보다 ${p.corr}분 이른 시각으로 시주를 세웠습니다.</div>` : ""}
       ${tbl}
       <div style="margin:10px 0 4px;font-size:13px"><b class="today-ilju">일주 ${p.dmHanja}</b> · 일간 오행 <b style="color:${OH_COLOR[p.dmOh]}">${p.dmOh}</b> · 용신 <b style="color:${OH_COLOR[p.yongsin]}">${p.yongsin}</b> · 별자리 ${p.zodiac.name}(${p.zodiac.el})</div>
       <table class="mini-tbl" style="margin-bottom:4px">

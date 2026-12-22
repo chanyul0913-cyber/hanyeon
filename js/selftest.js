@@ -193,6 +193,11 @@ async function selfTest() {
   for (let h = 0; h < 23; h++) { const v = coupleFixed(p1, calcPerson({ ...nh, h: String(h), mi: 45 })).score; ok(v >= hr.lo && v <= hr.hi); }
   const kn = calcPerson({ ...nh, h: "10" }); eq(hourRange(kn, kn), null, "시간 아는 두 사람");
 
+  // 20) 옛 표준시·서머타임 — 1988년 여름은 90분, 1954~61년은 0분(여름 60분), 그 밖은 30분
+  [[1981, 9, 2, 30], [1988, 7, 1, 90], [1987, 4, 1, 30], [1957, 1, 10, 0], [1957, 7, 10, 60], [1950, 7, 1, 90], [2020, 7, 1, 30]].forEach(([y, m, d, c]) => eq(solarCorr(y, m, d, 12, 15), c, `표준시 ${y}-${m}`));
+  eq(calcPerson({ name: "x", y: 1988, m: 7, d: 1, cal: "solar", leap: false, h: "12", mi: 15 }).pillars[3].ji, 5, "1988 서머타임 시주(사시)");
+  for (const y of [1957, 1988]) eq(hourRange(p1, calcPerson({ ...nh, y })).list.length, 12, "시간 범위 " + y);
+
   // 분포 요약(참고용)
   const dist = { peak: 0, good: 0, normal: 0, care: 0, bad: 0 };
   d = new Date(2026, 10, 15, 12);

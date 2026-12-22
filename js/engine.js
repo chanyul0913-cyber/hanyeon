@@ -81,6 +81,17 @@ const josa = (w, a, b) => { const c = String(w).charCodeAt(String(w).length - 1)
 const randN = n => { const a = new Uint32Array(n); try { crypto.getRandomValues(a); } catch { for (let i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 4294967296); } return a; };
 
 // ---------- 사람 사주 계산 ----------
+// 시계 시각 → 서울 태양시(동경 127.5°)로 빼는 분. 보통 30분, 서머타임이면 90분, 표준시가 동경 127.5°였던 1954~61년은 0분(그때 서머타임 60분).
+// 브라우저의 표준시 자료(Asia/Seoul)를 쓴다. 자료가 없는 환경이면 30분
+let SEOUL_FMT;
+function solarCorr(y, m, d, h, mi) {
+  try {
+    SEOUL_FMT = SEOUL_FMT || new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
+    const t = Date.UTC(y, m - 1, d, h - 9, mi), q = Object.fromEntries(SEOUL_FMT.formatToParts(t).map(x => [x.type, +x.value]));
+    const c = Math.round((Date.UTC(q.year, q.month - 1, q.day, q.hour, q.minute) - t) / 60000) - 510;
+    return [0, 30, 60, 90].includes(c) ? c : 30;
+  } catch { return 30; }
+}
 // profile: {name, y, m, d, cal:"solar"|"lunar", leap:boolean, h:""|"0..23", mi:number}
 function calcPerson(p) {
   if (!window.Solar || !window.Lunar) throw new Error("사주 계산 라이브러리(lunar.js)를 불러오지 못했습니다.");
@@ -98,7 +109,8 @@ function calcPerson(p) {
   if (chk.getMonth() !== solar.getMonth() - 1) throw new Error("존재하지 않는 날짜입니다.");
   if (p.cal === "solar" && (solar.getMonth() !== p.m || solar.getDay() !== p.d)) throw new Error("존재하지 않는 날짜입니다.");
   const born = solar; // 보정 전 실제 태어난 양력 날짜·시각 — 행성·별자리·대운·토정비결은 이것을 쓴다(30분 보정은 네 기둥에만)
-  if (known) solar = Solar.fromDate(new Date(solar.getYear(), solar.getMonth() - 1, solar.getDay(), solar.getHour(), solar.getMinute() - 30)); // 서울 태양시 보정
+  const corr = solarCorr(born.getYear(), born.getMonth(), born.getDay(), born.getHour(), born.getMinute());
+  if (known) solar = Solar.fromDate(new Date(solar.getYear(), solar.getMonth() - 1, solar.getDay(), solar.getHour(), solar.getMinute() - corr)); // 서울 태양시 보정
   const ec = solar.getLunar().getEightChar();
   const names = ["년주", "월주", "일주", "시주"];
   const raw = [ec.getYear(), ec.getMonth(), ec.getDay(), known ? ec.getTime() : null];
@@ -135,7 +147,7 @@ function calcPerson(p) {
     ilju: GAN_K[dm.gan] + JI_K[dm.ji] + " (" + dm.hanja + ")",
     jaeOh: OH_KEUK[GAN_OH[dm.gan]],       // 남자 기준 여자=재성
     gwanOh: ohKeukMe(GAN_OH[dm.gan]),     // 여자 기준 남자=관성
-    birth: new Date(born.getYear(), born.getMonth() - 1, born.getDay(), born.getHour(), born.getMinute()),
+    corr, birth: new Date(born.getYear(), born.getMonth() - 1, born.getDay(), born.getHour(), born.getMinute()),
     solarYmd: born.toYmd(),
     lunarYmd: (() => { const L = born.getLunar(); return `${L.getYear()}년 ${L.getMonth() < 0 ? "윤" : ""}${Math.abs(L.getMonth())}월 ${L.getDay()}일`; })(),
     zodiac: zodiacSign(born.getYear(), born.getMonth(), born.getDay())
@@ -284,7 +296,7 @@ function coupleFixed(p1, p2) {
 // 태어난 시간을 모르는 사람이 있을 때 — 12시진을 모두 넣어 본 고정 궁합 점수의 최저·최고와 시진별 값. 둘 다 알면 null
 function hourRange(p1, p2) {
   if (p1.known && p2.known) return null;
-  const all = p => p.known ? [p] : Array.from({ length: 12 }, (_, i) => calcPerson({ ...p.profile, h: String(i * 2), mi: 45 })); // 30분 보정 뒤 각 시진 한가운데쯤
+  const all = p => p.known ? [p] : Array.from({ length: 12 }, (_, i) => calcPerson({ ...p.profile, h: String(Math.floor((i * 120 + 15 + p.corr) / 60)), mi: (15 + p.corr) % 60 })); // 보정 뒤 각 시진에 하나씩
   const A = all(p1), B = all(p2), one = p1.known || p2.known;
   const list = A.flatMap((a, i) => B.map((b, j) => ({ ji: one ? (p1.known ? j : i) : -1, score: coupleFixed(a, b).score })));
   return { lo: Math.min(...list.map(x => x.score)), hi: Math.max(...list.map(x => x.score)), list: one ? list : [] };

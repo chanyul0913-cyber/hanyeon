@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 궁합 분석에 커플 비교표·태어난 시간별 점수 범위 추가, 토정 월별 길흉 쏠림 보정
-- 캐시 버전: sw CACHE `hanyeon-v68` / index `?v` — engine 43 · app 43 · chart 24 · couple 24 · daily 35 · western 42 · consult 31 · luck 22 · tojeong 36 · tarot 38 · shinjeom 34 · iching 1 · pickday 1 · selftest 44 · style 11
+- 최신 커밋: `git log -1` 참고 — 서머타임·옛 표준시 보정, 자료 내보내기·가져오기, 좋은 날 휴대폰 달력에 넣기
+- 캐시 버전: sw CACHE `hanyeon-v69` / index `?v` — engine 44 · app 43 · chart 25 · couple 25 · daily 36 · western 42 · transfer 1 · consult 31 · luck 22 · tojeong 36 · tarot 38 · shinjeom 34 · iching 1 · pickday 2 · selftest 45 · style 11
 
 ## 현재 위치
 

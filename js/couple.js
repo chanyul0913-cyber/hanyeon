@@ -27,8 +27,9 @@ function hourRangeHTML(p1, p2) {
   const r = hourRange(p1, p2); if (!r) return "";
   const who = !p1.known && !p2.known ? "두 사람" : p1.known ? p2.name : p1.name;
   if (r.lo === r.hi) return `<div class="reason" style="margin-top:10px"><b>${esc(who)}의 태어난 시간</b>을 몰라도 이 점수는 바뀌지 않습니다.</div>`;
+  const co = (p1.known ? p2 : p1).corr, clk = m => { const v = (m + co + 1440) % 1440; return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, "0")}`; };
   const by = {}; r.list.forEach(x => (by[x.score] = by[x.score] || []).push(JI_K[x.ji] + "시"));
-  return `<div class="reason" style="margin-top:10px"><span class="rt">태어난 시간에 따라 ${r.lo}~${r.hi}점</span><div class="rx">${esc(who)}의 시간을 몰라 여섯 글자로 계산했습니다. ${r.list.length ? Object.entries(by).sort((a, b) => b[0] - a[0]).map(([s, h]) => `<b>${s}점</b> ${h.join("·")}`).join(" / ") + ". (자시 = 밤 11시 30분~1시 30분, 이후 두 시간씩)" : "시간을 알게 되면 설정에서 넣어 주세요."}</div></div>`;
+  return `<div class="reason" style="margin-top:10px"><span class="rt">태어난 시간에 따라 ${r.lo}~${r.hi}점</span><div class="rx">${esc(who)}의 시간을 몰라 여섯 글자로 계산했습니다. ${r.list.length ? Object.entries(by).sort((a, b) => b[0] - a[0]).map(([s, h]) => `<b>${s}점</b> ${h.join("·")}`).join(" / ") + ". (자시 = ${clk(-60)}~${clk(60)}, 이후 두 시간씩)" : "시간을 알게 되면 설정에서 넣어 주세요."}</div></div>`;
 }
 function renderCouple() {
   const c = coupleFixed(ST.p1, ST.p2);
