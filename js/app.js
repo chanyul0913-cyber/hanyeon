@@ -293,14 +293,15 @@ function openDayModal(ymd) {
   const r = dailySync(ST.p1, ST.p2, d);
   const reasons = r.reasons.map(x => `<div class="reason"><span class="rt">${esc(x.t)}</span><span class="rs" style="color:${x.s >= 0 ? "var(--good)" : "var(--bad)"}">${x.s > 0 ? "+" : ""}${x.s}</span><div class="rx">${esc(x.x)}</div></div>`).join("");
   const ss1 = r.ss1, ss2 = r.ss2, w = westOf(d), L1 = lottoOf(ST.p1, 1, d, w), L2 = lottoOf(ST.p2, 2, d, w);
-  const lPart = `<div class="sec-t">🍀 로또 운 <small>(사주 재물 ×4 + 서양 재물, 20 이상이면 로또일)</small></div>` + [[ST.p1, L1], [ST.p2, L2]].map(([p, L]) =>
-    `<div class="reason"><span class="rt">${esc(p.name)}${L.ok ? " — 🍀 로또 사기 좋은 날" : ""}</span><span class="rs" style="color:${L.ok ? "var(--good)" : "var(--sub)"}">${L.score}</span><div class="rx">사주 재물 ${L.saju.raw}${L.saju.tags.length ? ` (${esc(L.saju.tags.join(" · "))})` : ""} × 4 + 서양 재물 ${L.west}${w ? "" : " (천문 계산 불가 — 사주만)"}</div></div>`).join("") +
-    `<div style="font-size:12px;color:var(--sub)">재미로 보는 운입니다. 로또는 무작위 추첨이라 당첨과는 무관해요.</div>`;
+  const lPart = `<div class="sec-t">🍀 로또 운</div>` + [[ST.p1, L1], [ST.p2, L2]].map(([p, L]) =>
+    `<div class="reason"><span class="rt">${esc(p.name)}${L.ok ? " — 🍀 로또 사기 좋은 날" : ""}</span><span class="rs" style="color:${L.ok ? "var(--good)" : "var(--sub)"}">${L.score}</span><div class="rx">사주 재물 ${L.saju.raw}${L.saju.tags.length ? ` (${esc(L.saju.tags.join(" · "))})` : ""} × 4 + 서양 재물 ${L.west}${w ? "" : " (천문 계산 불가 — 사주만)"}${w && !L.ok && L.score >= 20 ? ` — 점수는 넘었지만 ${L.saju.raw < 2 ? "사주 재물이 2보다 작아" : "서양 재물이 받쳐 주지 않아"} 로또일은 아닙니다` : ""}</div></div>`).join("") +
+    `<div style="font-size:12px;color:var(--sub)">${w ? "합계가 20 이상이면서 사주 재물이 2 이상, 서양 재물이 0보다 크면 로또일입니다." : "사주 재물이 4 이상이면 로또일입니다."} 재미로 보는 운입니다. 로또는 무작위 추첨이라 당첨과는 무관해요.</div>`;
   const wPart = w ? `<div class="sec-t">서양 점성술 <small>(오늘의 행성 × 두 출생 차트)</small></div>
     <div class="reason"><span class="rt">서양 점수 ${w.score} · ☾ ${w.moon ? esc(w.moon.sign) : ""}</span><span class="rs">${peakBadge(false, false, w.herStrong)}</span></div>
     ${w.reasons.map(x => `<div class="reason"><span class="rt">${esc(x.t)}</span><span class="rs" style="color:${x.s >= 0 ? "var(--good)" : "var(--bad)"}">${x.s > 0 ? "+" : ""}${x.s}</span><div class="rx">${esc(x.x)}</div></div>`).join("")}` : "";
   $("dayDetail").innerHTML = `
     <div class="modal-hd"><b>${ymdStr(ymd)} (${dowK[d.getDay()]}) — ${r.dayGZ.hanja}일 (${r.dayGZ.ilju})</b><button class="modal-x" data-close aria-label="닫기">✕</button></div>
+    <div class="day-nav"><button type="button" ${ymd <= 19000101 ? "disabled" : ""} onclick="moveDay(${ymd},-1)">◀ 전날</button><button type="button" ${ymd >= 21001231 ? "disabled" : ""} onclick="moveDay(${ymd},1)">다음 날 ▶</button></div>
     <div class="gauge-wrap" style="margin-bottom:12px">${gaugeSVG(r.score, r.grade.label)}<div class="gauge-label">${peakBadge(r.grade.k === "peak", r.flags.herStrong, w && w.herStrong, r.flags.danger)}${lottoBadge(L1, L2)}
       <table class="mini-tbl" style="margin-top:10px">
         <tr><td>남자에게 오는 기운</td><td>${esc(ss1.십신)} · ${esc(ss1.운성)}운</td></tr>
@@ -311,9 +312,17 @@ function openDayModal(ymd) {
     ${wPart}
     ${lPart}
     <div class="sec-t">조언</div><div class="reason">${esc(dayAdvice(r))}</div>
+    <div class="sec-t">이날의 운세 상담 <small>종합·재물·건강 등 자세히</small></div>
+    <div class="day-nav">${[[ST.p1, "m"], [ST.p2, "f"]].map(([p, k]) => `<button type="button" onclick="$('modalDay').hidden=true;openConsultFrom('all','${k}',${ymd})">${esc(p.name)} ▸</button>`).join("")}</div>
     ${diaryRow(ymd, "이날 두 분은 실제로 어땠나요?")}`;
   $("modalDay").hidden = false;
   $("dayDetail").querySelectorAll("[data-close]").forEach(b => b.onclick = () => $("modalDay").hidden = true);
+}
+
+function moveDay(ymd, dir) {
+  openDayModal(ymdOf(addDays(new Date(Math.floor(ymd / 10000), Math.floor(ymd / 100) % 100 - 1, ymd % 100, 12), dir)));
+  $("modalDay").scrollTop = 0;
+  const b = $("dayDetail").querySelectorAll(".day-nav button"); (b[dir < 0 ? 0 : 1].disabled ? b[dir < 0 ? 1 : 0] : b[dir < 0 ? 0 : 1]).focus({ preventScroll: true }); // 새로 그리면 초점이 사라져서 누르던 단추로 돌려준다
 }
 
 function dayAdvice(r) {

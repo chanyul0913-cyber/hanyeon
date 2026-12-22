@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 휴대폰 뒤로 가기를 누르면 앱이 꺼지던 것 수정
-- 캐시 버전: sw CACHE `hanyeon-v87` / index `?v` — engine 49 · app 51 · chart 28 · couple 26 · daily 39 · western 43 · luck 24 · tojeong 37 · tarot 38 · shinjeom 35 · iching 1 · pickday 3 · diary 1 · transfer 3 · month 4 · consult 36 · selftest 50 · style 19
+- 최신 커밋: `git log -1` 참고 — 날짜 상세 창에 전날·다음 날·상담 바로 가기 추가
+- 캐시 버전: sw CACHE `hanyeon-v88` / index `?v` — engine 49 · app 52 · chart 28 · couple 26 · daily 39 · western 43 · luck 24 · tojeong 37 · tarot 38 · shinjeom 35 · iching 1 · pickday 3 · diary 1 · transfer 3 · month 4 · consult 36 · selftest 50 · style 20
 
 ## 현재 위치
 

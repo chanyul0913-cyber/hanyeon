@@ -164,6 +164,7 @@ main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 8px; }
 .person-form .hm input { width: 60px; }
 .ymd input, .hm input { text-align: center; }
 .set-msg { color: var(--bad); font-size: 13px; min-height: 18px; margin-top: 8px; }
+.day-nav { display: flex; gap: 10px; margin-bottom: 12px; } .day-nav button { flex: 1; min-width: 0; min-height: 40px; overflow-wrap: anywhere; }
 .modal-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
 
 /* ---------- 푸터 ---------- */
