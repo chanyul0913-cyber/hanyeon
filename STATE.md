@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 오늘 탭에 새해 운세 카드, 년 운세의 하루용 문장 수정
-- 캐시 버전: sw CACHE `hanyeon-v89` / index `?v` — engine 49 · app 53 · chart 28 · couple 26 · daily 39 · western 43 · luck 25 · tojeong 37 · tarot 38 · shinjeom 35 · iching 1 · pickday 3 · diary 1 · transfer 3 · month 4 · consult 37 · selftest 51 · style 20
+- 최신 커밋: `git log -1` 참고 — 파일을 못 받았을 때 안내 막대, 의미 없는 0점 표시 제거
+- 캐시 버전: sw CACHE `hanyeon-v90` / index `?v` — engine 49 · app 54 · chart 28 · couple 26 · daily 39 · western 43 · luck 25 · tojeong 38 · tarot 38 · shinjeom 36 · iching 1 · pickday 3 · diary 1 · transfer 3 · month 5 · consult 38 · selftest 52 · style 21
 
 ## 현재 위치
 

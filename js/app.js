@@ -256,7 +256,7 @@ function renderHome() {
         <div class="today-ilju">오늘 일주: ${r.dayGZ.hanja} (${r.dayGZ.ilju}) · ${r.dayGZ.oh}</div>
         <div style="margin:8px 0 4px">${peakBadge(r.grade.k === "peak", sHap, wHap, r.flags.danger)}${lottoBadge(lottoOf(ST.p1, 1, t, w), lottoOf(ST.p2, 2, t, w))}</div>
         <div style="font-size:13.5px;margin-bottom:6px">${hapLine}</div>
-        <div>${top3.map(x => `<div class="reason"><span class="rt">${esc(x.t)}</span><span class="rs" style="color:${x.s >= 0 ? "var(--good)" : "var(--bad)"}">${x.s > 0 ? "+" : ""}${x.s}</span><div class="rx">${esc(x.x)}</div></div>`).join("")}</div>
+        <div>${top3.map(scoreRow).join("")}</div>
         <div><button id="btnTodayMore" onclick="openDayModal(${ymdOf(t)})">상세 보기 ▸</button></div>
       </div>
     </div></div>`;
@@ -292,14 +292,14 @@ function renderHome() {
 function openDayModal(ymd) {
   const d = new Date(Math.floor(ymd / 10000), Math.floor(ymd / 100) % 100 - 1, ymd % 100, 12);
   const r = dailySync(ST.p1, ST.p2, d);
-  const reasons = r.reasons.map(x => `<div class="reason"><span class="rt">${esc(x.t)}</span><span class="rs" style="color:${x.s >= 0 ? "var(--good)" : "var(--bad)"}">${x.s > 0 ? "+" : ""}${x.s}</span><div class="rx">${esc(x.x)}</div></div>`).join("");
+  const reasons = r.reasons.map(scoreRow).join("");
   const ss1 = r.ss1, ss2 = r.ss2, w = westOf(d), L1 = lottoOf(ST.p1, 1, d, w), L2 = lottoOf(ST.p2, 2, d, w);
   const lPart = `<div class="sec-t">🍀 로또 운</div>` + [[ST.p1, L1], [ST.p2, L2]].map(([p, L]) =>
     `<div class="reason"><span class="rt">${esc(p.name)}${L.ok ? " — 🍀 로또 사기 좋은 날" : ""}</span><span class="rs" style="color:${L.ok ? "var(--good)" : "var(--sub)"}">${L.score}</span><div class="rx">사주 재물 ${L.saju.raw}${L.saju.tags.length ? ` (${esc(L.saju.tags.join(" · "))})` : ""} × 4 + 서양 재물 ${L.west}${w ? "" : " (천문 계산 불가 — 사주만)"}${w && !L.ok && L.score >= 20 ? ` — 점수는 넘었지만 ${L.saju.raw < 2 ? "사주 재물이 2보다 작아" : "서양 재물이 받쳐 주지 않아"} 로또일은 아닙니다` : ""}</div></div>`).join("") +
     `<div style="font-size:12px;color:var(--sub)">${w ? "합계가 20 이상이면서 사주 재물이 2 이상, 서양 재물이 0보다 크면 로또일입니다." : "사주 재물이 4 이상이면 로또일입니다."} 재미로 보는 운입니다. 로또는 무작위 추첨이라 당첨과는 무관해요.</div>`;
   const wPart = w ? `<div class="sec-t">서양 점성술 <small>(오늘의 행성 × 두 출생 차트)</small></div>
     <div class="reason"><span class="rt">서양 점수 ${w.score} · ☾ ${w.moon ? esc(w.moon.sign) : ""}</span><span class="rs">${peakBadge(false, false, w.herStrong)}</span></div>
-    ${w.reasons.map(x => `<div class="reason"><span class="rt">${esc(x.t)}</span><span class="rs" style="color:${x.s >= 0 ? "var(--good)" : "var(--bad)"}">${x.s > 0 ? "+" : ""}${x.s}</span><div class="rx">${esc(x.x)}</div></div>`).join("")}` : "";
+    ${w.reasons.map(scoreRow).join("")}` : "";
   $("dayDetail").innerHTML = `
     <div class="modal-hd"><b>${ymdStr(ymd)} (${dowK[d.getDay()]}) — ${r.dayGZ.hanja}일 (${r.dayGZ.ilju})</b><button class="modal-x" data-close aria-label="닫기">✕</button></div>
     <div class="day-nav"><button type="button" ${ymd <= 19000101 ? "disabled" : ""} onclick="moveDay(${ymd},-1)">◀ 전날</button><button type="button" ${ymd >= 21001231 ? "disabled" : ""} onclick="moveDay(${ymd},1)">다음 날 ▶</button></div>
@@ -327,7 +327,7 @@ function moveDay(ymd, dir) {
 }
 
 function dayAdvice(r) {
-  if (r.grade.k === "peak") return "두 사람 모두에게 기운이 열리는 날입니다. 소개팅·데이트·대화·약속 모두 좋습니다. 하고 싶었던 말을 이 날 꺼내세요.";
+  if (r.grade.k === "peak") return "두 사람 모두에게 기운이 열리는 날입니다. 데이트·대화·약속 모두 좋습니다. 하고 싶었던 말을 이 날 꺼내세요.";
   if (r.grade.k === "good") return "부드럽게 흐르는 날. 함께 있는 시간을 만들면 자연스럽게 좋아집니다.";
   if (r.grade.k === "normal") return "무난한 날. 특별한 기대 없이 평소처럼 존중하면 충분합니다.";
   if (r.grade.k === "care") return "조금 예민해질 수 있는 날. 중요한 대화나 결정은 하루 미루는 것이 유리합니다.";

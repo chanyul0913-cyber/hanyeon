@@ -49,7 +49,7 @@ function renderShinjeom() {
   if (!s) {
     $("sjBody").innerHTML = head + `<div class="card gold" style="text-align:center"><div class="sec-t" style="justify-content:center">신점 — 오방기 뽑기 (${ST.fYear}년)</div>
       <div style="margin:10px 0">${[0, 1, 2, 3, 4].map(i => flag(i, false)).join(" ")}</div>
-      <div style="color:var(--sub);margin:6px 0 14px">${esc(p.name)}의 올해를 마음속으로 묻고 깃발을 뽑으세요. 전체운 깃발 두 개와 열두 달 깃발이 나옵니다.</div>
+      <div style="color:var(--sub);margin:6px 0 14px">${esc(p.name)}의 ${ST.fYear}년을 마음속으로 묻고 깃발을 뽑으세요. 전체운 깃발 두 개와 열두 달 깃발이 나옵니다.</div>
       <button onclick="drawShinjeom()" style="font-size:16px;padding:10px 22px">🎌 깃발 뽑기</button>
       <div style="font-size:12px;color:var(--sub);margin-top:12px">빨강 재물·복 · 흰색 신령·명예 · 노랑 조상의 도움 · 파랑 근심·우환 · 초록 구설·풍파</div></div>`;
     return;

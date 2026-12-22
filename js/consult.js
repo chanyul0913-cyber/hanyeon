@@ -546,4 +546,5 @@ function wrapCard(title, r, rows, advice) {
     ${rows.map(x => scoreRow(x)).join("")}
     ${advice ? `<div class="sec-t">조언</div><div class="reason">${esc(advice)}</div>` : ""}</div>`;
 }
-function scoreRow(r) { return `<div class="reason"><span class="rt">${esc(r.t)}</span><span class="rs" style="color:${r.s >= 0 ? "var(--good)" : "var(--bad)"}">${r.s > 0 ? "+" : ""}${r.s}</span><div class="rx">${esc(r.x)}</div></div>`; }
+// 점수가 0인 줄은 설명만 하는 줄이라 숫자를 보이지 않는다
+function scoreRow(r) { return `<div class="reason"><span class="rt">${esc(r.t)}</span>${r.s ? `<span class="rs" style="color:${r.s > 0 ? "var(--good)" : "var(--bad)"}">${r.s > 0 ? "+" : ""}${r.s}</span>` : ""}<div class="rx">${esc(r.x)}</div></div>`; }
