@@ -48,6 +48,7 @@ const SS_TIP = {
   job: { 정인: "모르는 것은 바로 물어보면 시간을 아낍니다.", 편인: "새 방법을 시험하되 원래 자료는 남겨 두세요.", 식신: "만들고 쓰는 일을 가장 집중되는 시간에 배치하세요.", 상관: "윗사람의 말을 끊지 말고 대안을 함께 내세요.", 정재: "숫자와 마감을 한 번 더 맞춰 보세요.", 편재: "바깥 사람과의 연락에서 실마리가 나옵니다.", 정관: "보고는 짧게, 결론부터 말하세요.", 편관: "급한 일과 중요한 일을 나누고 하나씩 처리하세요.", 비견: "동료와 역할을 분명히 나누세요.", 겁재: "공을 다투기보다 기록으로 남겨 두세요." }
 };
 const toneWord = sg => SS_DAY[sg][0];
+const asYear = s => s.replace(/오늘 하루|하루/g, "한 해").replace(/오늘|그날|이날/g, "그해").replace(/날(?!카)/g, "해"); // 하루용 문장을 년 운세에 쓸 때
 // 타로는 진짜 카드처럼 뽑을 때마다 새로 섞는다(crypto 난수). 메뉴를 열거나 다시 뽑기·조건(날짜·사람)이 바뀔 때만 새로 뽑고,
 // 그 사이 화면을 다시 그릴 때(탭 이동 등)는 같은 패를 유지 — holder.tarot = { key, pick }
 // 뽑기 함수는 tarot.js drawTarotCards (전역 이름 drawTarot은 타로 탭 버튼 것 — 같은 이름을 다시 정의하면 덮어써 타로 탭이 깨진다)
@@ -471,8 +472,8 @@ function buildConsult(key, p, isMale, t, pd, only) {
     title = `년 운세 — ${Y}년의 큰 흐름`;
     const yrN = Y === today().getFullYear() ? "올해" : `${Y}년`;
     const yg = getYearGZ(Y), ySs = shiShen(p.dmGan, yg.gan), yRel = zaRel(JI_K[p.dmJi], JI_K[yg.ji]);
-    rows.push({ t: `세운 ${yg.hanja}년 — 일간에 ${ySs}`, s: SS_TONE[ySs], x: SS_DAY[ySs][2] });
-    if (yRel) rows.push({ t: `년지와 내 일지 ${yRel}`, s: yRel === "육합" || yRel === "삼합" ? 6 : yRel === "충" ? -6 : -3, x: REL_DAY[yRel] || "" });
+    rows.push({ t: `세운 ${yg.hanja}년 — 일간에 ${ySs}`, s: SS_TONE[ySs], x: asYear(SS_DAY[ySs][2]) });
+    if (yRel) rows.push({ t: `년지와 내 일지 ${yRel}`, s: yRel === "육합" || yRel === "삼합" ? 6 : yRel === "충" ? -6 : -3, x: asYear(REL_DAY[yRel] || "") });
     try { const tj = tojeong(p, Y); if (typeof TJ === "object" && TJ[tj.gwae]) rows.push({ t: `토정비결 ${tj.gwae}괘 (${TJ[tj.gwae].g})`, s: TJ[tj.gwae].g === "길" ? 4 : TJ[tj.gwae].g === "흉" ? -4 : 0, x: `${TJ[tj.gwae].h} — ${TJ[tj.gwae].x}` }); } catch {}
     const months = []; for (let mm = 1; mm <= 12; mm++) months.push(monthlyLuck(p, isMale, Y, mm));
     const bestW = Math.max(...months.map(x2 => x2.wealth)), bestL = Math.max(...months.map(x2 => x2.love));

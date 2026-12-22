@@ -261,6 +261,7 @@ function renderHome() {
       </div>
     </div></div>`;
 
+  $("homeNewYear").innerHTML = newYearHTML(t);
   $("homeLucky").innerHTML = homeLuckyHTML(t);
   $("homeBest").innerHTML = homeBestHTML(t);
   $("homeDiary").innerHTML = homeDiaryHTML(t);

@@ -18,7 +18,7 @@
 | `js/couple.js` | 궁합 분석 탭 (일주×일주 고정 궁합 + 오행 비교 + **저장한 커플 비교표** `coupleCompareHTML` + 태어난 시간 모를 때 점수 범위 `hourRangeHTML` — 계산은 engine.js `hourRange`) | |
 | `js/daily.js` | 일별 궁합 탭 (월 캘린더·피크·합궁·일 상세 모달) | |
 | `js/western.js` | 서양 점성술: synastry + 트랜짓 일별 궁합(`dailyWestSync`) + 합궁·로또 판정(`lottoOf`·`westMoney`) + **투자 트랜짓**(`investSync` — 금성·목성·토성·명왕성, 정확한 각일수록 강하게 가중 + 달 `moon.mood` 시장 심리), planetPositions 공용화·캐시. 명왕성은 16일 격자 보간(`plutoElon` — 정밀 계산 40ms→캐시, 오차 0.05° 이내를 selftest가 대조). astronomy-engine 있을 때만 | |
-| `js/luck.js` | 재물·애정운 탭 (두 사람 12개월 월운 ★, 계산은 engine.js `monthlyLuck`) | |
+| `js/luck.js` | 재물·애정운 탭 (두 사람 12개월 월운 ★, 계산은 engine.js `monthlyLuck`) + 오늘 탭의 **새해 운세 카드**(`newYearHTML` — 12월엔 다음 해, 1·2월엔 올해, 나머지 달엔 안 나옴) | |
 | `js/tojeong.js` | 토정비결 탭 (144괘 원문·풀이 데이터, 괘 계산은 engine.js `tojeong`) | |
 | `js/tarot.js` | 타로 탭 (78장 덱 — 메이저 22 + 마이너 56(`TAROT_SUITS`를 `TAROT`에 이어 붙임, 이름 표시는 `tarotName`), 그녀·그의 마음 3장 + 예/아니오(`renderTarotYN`) + 양자택일 5장·켈틱 크로스 10장(`TAROT_SPREADS`) + 오늘의 카드(자정까지 고정, `hanyeon_tarot_day`) + 기록·통계(`hanyeon_tarot_log`, 최근 60개) + 카드 조합 해석(`tarotInsight`)) | |
 | `js/shinjeom.js` | 신점 탭 (오방기 뽑기 — 전체운 2깃발 + 월별 12깃발, 월운에 따라 가중 / 엽전점으로 전환 `setShinjeomMode`) | |
@@ -54,6 +54,7 @@
 - **상담 제목·조언의 판정은 하나로**: 심리·애정·재물·건강·직업은 그 메뉴 점수를 `MONTH_TOPIC` 기준으로 나눠(`lvOf`·`headOf`) 제목·조언·월별 달력이 같은 판정을 쓴다. 제목에 종합 점수(`pd`)를 넣지 않는다.
 - **상담 조언의 반복 방지**: 조언 뒤에 그날 천간 십신별 한마디(`SS_TIP`, 7메뉴 × 10개)를 붙여 이틀 연속 같은 조언이 나오지 않는다. 월별 보기와 재물·애정운 탭(luck.js)에도 쓰이므로 '오늘·하루·날'을 넣지 않는다.
 - **운세 상담 월별 보기**: 달을 따로 기억하지 않고 `ST.consult.date`의 달을 쓴다(`mode: "month"`) — 날짜가 바뀔 때 `checkDay`가 그대로 맞는다. 상담 문장(`SS_DAY`·`WS_DAY` 등)이나 풀이 줄의 점수를 바꾸면 월별에도 그대로 나오므로 '날·하루' 표현이 `asMonth`를 거쳐도 자연스러운지 확인한다.
+- **년 운세 문장**: 하루용 문장(`SS_DAY`·`REL_DAY`)을 한 해 풀이에 쓸 때는 `asYear`(consult.js)를 거친다. 이 표의 문장을 바꾸면 selftest가 하루용 표현이 남는지 검사한다.
 - **이별 상담 판정**(`breakupAnalysis`)은 가상 커플 300쌍 분포로 보정(회복 35%·시간 40%·약함 25%). 점수 식을 바꾸면 분포를 다시 확인.
 - **화면 폭 점검**: 화면을 바꾸면 폭 320·375에서 넘침뿐 아니라 '…'로 잘린 글자와 한 자씩 세로로 선 글자도 본다(2026-12-22 — 달력 칸과 년 운세 표가 375에서도 읽히지 않았는데 넘침만 재서 놓쳤음). 열이 많은 표 대신 `.reason` 칸을 쓴다.
 - **뒤로 가기**: app.js `syncBack`·`onBack`이 방문 기록 깊이(`history.state.d`)를 화면 깊이(다른 탭 +1, 창 +1)에 맞춘다 — 뒤로 가기는 창 닫기 → 오늘 탭 → 앱 나가기 순서. 새 창은 `.modal`로 만들고 `hidden`으로 여닫으면 저절로 적용된다. `history.replaceState`를 쓸 때 `history.state`를 지우지 않는다(공유 링크 처리 제외).

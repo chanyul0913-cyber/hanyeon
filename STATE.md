@@ -3,12 +3,12 @@
 > 이 문서는 "지금 프로젝트가 어디에 있는지"를 담는 살아있는 문서다. **세션을 마칠 때마다 최신으로 갱신**한다.
 > 규칙·파일 구조는 `AGENTS.md`, 세션별 작업 이력은 `작업기록.md`를 본다.
 
-최종 갱신: 2026-12-22 (Claude Code)
+최종 갱신: 2026-12-23 (Claude Code)
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 날짜 상세 창에 전날·다음 날·상담 바로 가기 추가
-- 캐시 버전: sw CACHE `hanyeon-v88` / index `?v` — engine 49 · app 52 · chart 28 · couple 26 · daily 39 · western 43 · luck 24 · tojeong 37 · tarot 38 · shinjeom 35 · iching 1 · pickday 3 · diary 1 · transfer 3 · month 4 · consult 36 · selftest 50 · style 20
+- 최신 커밋: `git log -1` 참고 — 오늘 탭에 새해 운세 카드, 년 운세의 하루용 문장 수정
+- 캐시 버전: sw CACHE `hanyeon-v89` / index `?v` — engine 49 · app 53 · chart 28 · couple 26 · daily 39 · western 43 · luck 25 · tojeong 37 · tarot 38 · shinjeom 35 · iching 1 · pickday 3 · diary 1 · transfer 3 · month 4 · consult 37 · selftest 51 · style 20
 
 ## 현재 위치
 
