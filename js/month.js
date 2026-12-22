@@ -29,9 +29,10 @@ const MONTH_TOPIC = {
 };
 const monthDates = t => { const y = t.getFullYear(), m = t.getMonth(); return Array.from({ length: new Date(y, m + 1, 0).getDate() }, (_, i) => new Date(y, m, i + 1, 12)); };
 // 그 달 하루하루의 점수 — k: hi 좋은 날 / lo 조심할 날 / mid
-function monthScan(key, p, isMale, t) {
+const monthScan = (key, p, isMale, t) => dayScan(key, p, isMale, monthDates(t));
+function dayScan(key, p, isMale, dates) {
   const T = MONTH_TOPIC[key];
-  return monthDates(t).map(d => {
+  return dates.map(d => {
     const pd = personDay(p, d), w = westOf(d), x = T.of({ p, isMale, t: d, pd, w, who: isMale ? 1 : 2 });
     return { ...x, d, date: pd.date, pd, w, k: x.s >= T.hi ? "hi" : x.s <= T.lo ? "lo" : "mid" };
   });
@@ -39,6 +40,20 @@ function monthScan(key, p, isMale, t) {
 
 const dayBtn = (x, label) => `<div class="rank-row" role="button" tabindex="0" onclick="openConsultDay(${x.date})"><span class="today-ilju">${fmtYMD(x.date)}</span><span style="flex:1;min-width:0;font-size:12.5px;color:var(--sub)">${esc(x.pd.dayGZ.hanja)}${label ? " · " + esc(label) : ""}</span><b style="font-family:var(--serif);font-size:16px">${x.show}</b></div>`;
 const avgOf = a => a.reduce((s, x) => s + x.s, 0) / (a.length || 1);
+
+// 오늘 탭 — 메뉴마다 앞으로 2주 중 가장 좋은 날(누르면 그 사람·그날의 상담 풀이로)
+function homeBestHTML(t) {
+  const dates = Array.from({ length: 14 }, (_, i) => addDays(t, i)), todayN = ymdOf(t);
+  const cell = (key, p, male) => {
+    const L = dayScan(key, p, male, dates), b = L.reduce((a, x) => x.s > a.s ? x : a), now = L[0].k === "hi" ? '<small style="color:var(--good)">오늘 좋음</small>' : L[0].k === "lo" ? '<small style="color:var(--bad)">오늘 조심</small>' : "<small>오늘 보통</small>";
+    return `${b.k === "hi" ? `<button onclick="openConsultFrom('${key}','${male ? "m" : "f"}',${b.date})">${b.date === todayN ? "오늘" : fmtYMD(b.date)}</button>` : '<span style="color:var(--sub)">없음</span>'}${now}`;
+  };
+  const row = ([key, ic, name]) => `<tr><td>${ic} ${name.replace("운세", "")}</td>${key === "romance" ? `<td colspan="2">${cell(key, ST.p1, true)}</td>` : `<td>${cell(key, ST.p1, true)}</td><td>${cell(key, ST.p2, false)}</td>`}</tr>`;
+  return `<div class="card"><div class="sec-t">다가오는 좋은 날 <small>오늘부터 2주</small></div>
+    <table class="mini-tbl best-tbl"><tr><td></td><td><b>${esc(ST.p1.name)}</b></td><td><b>${esc(ST.p2.name)}</b></td></tr>${CONSULT_MENU.filter(x => MONTH_TOPIC[x[0]]).map(row).join("")}</table>
+    <div class="note">2주 안에서 점수가 가장 높은 날입니다. 날짜를 누르면 그날의 풀이가 열립니다. 연애는 두 사람 공통입니다. 주식은 재미용이며 투자 권유가 아닙니다.</div></div>`;
+}
+function openConsultFrom(key, who, ymd) { initConsult(); Object.assign(ST.consult, { who, mode: "day", date: ymd, open: key, scrollAfter: true }); switchTab("consult"); }
 
 function buildMonth(key, p, isMale, t) {
   const y = t.getFullYear(), m = t.getMonth() + 1;

@@ -236,6 +236,7 @@ function renderHome() {
     </div></div>`;
 
   $("homeLucky").innerHTML = homeLuckyHTML(t);
+  $("homeBest").innerHTML = homeBestHTML(t);
   $("homeDiary").innerHTML = homeDiaryHTML(t);
 
   // 다가올 특별한 날 (다음 60일)

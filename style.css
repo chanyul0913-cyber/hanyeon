@@ -109,6 +109,7 @@ main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 8px; }
 .day-cell .dc-flow { font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .day-cell .dc-day { font-size: 10px; color: var(--sub); }
 .day-cell .star { position: absolute; top: 4px; right: 6px; font-size: 11px; }
+.best-tbl button { font-size: 13px; padding: 5px 8px; white-space: nowrap; } .best-tbl small { display: block; font-size: 11px; color: var(--sub); margin-top: 2px; }
 .mcal .day-cell { min-height: 54px; padding: 4px 5px; } .mcal .dc-score { font-size: 15px; }
 .mcal .m-now { border: 2px solid var(--gold); } .mcal .dc-flow { font-size: 10px; letter-spacing: -.5px; }
 .m-hi { background: rgba(95,185,138,.14); border-color: rgba(95,185,138,.45); } .m-hi .dc-score, .m-hi .dc-flow { color: var(--good); }
