@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 별자리를 실제 태양 위치로, 1월 1일 0시대 대운 나이 수정
-- 캐시 버전: sw CACHE `hanyeon-v76` / index `?v` — engine 48 · app 47 · chart 28 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 36 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 2 · consult 32 · selftest 49 · style 13
+- 최신 커밋: `git log -1` 참고 — 앱을 켜 둔 채 날짜가 바뀌면 상담·달력·연도도 따라가게 수정
+- 캐시 버전: sw CACHE `hanyeon-v77` / index `?v` — engine 48 · app 48 · chart 28 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 37 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 2 · consult 32 · selftest 49 · style 13
 
 ## 현재 위치
 

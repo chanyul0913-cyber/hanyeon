@@ -332,7 +332,14 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 날짜가 바뀌면(밤새 켜둔 PWA 탭 등) 현재 탭을 자동으로 다시 그린다 — 어제의 '오늘'이 남지 않게
   let lastDay = ymdOf(today());
   const checkDay = () => {
-    if (ST.p1 && ST.p2 && document.visibilityState === "visible" && ymdOf(today()) !== lastDay) { lastDay = ymdOf(today()); renderAll(); }
+    const old = lastDay, now = ymdOf(today());
+    if (!ST.p1 || !ST.p2 || document.visibilityState !== "visible" || now === old) return;
+    lastDay = now;
+    // '오늘'을 보고 있었으면 새 날짜로 따라간다 — 일부러 고른 다른 날짜·달·해는 그대로 둔다
+    if (ST.consult && ST.consult.date === old) ST.consult.date = now;
+    if (ST.calYear * 100 + ST.calMonth === Math.floor(old / 100)) { ST.calYear = Math.floor(now / 10000); ST.calMonth = Math.floor(now / 100) % 100; }
+    if (ST.fYear === Math.floor(old / 10000)) ST.fYear = Math.floor(now / 10000);
+    renderAll();
   };
   document.addEventListener("visibilitychange", checkDay);
   setInterval(checkDay, 60000);
