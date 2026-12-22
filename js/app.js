@@ -173,9 +173,35 @@ function watchUpdate(sw) {
 function switchTab(name) {
   document.querySelectorAll(".tabbar button").forEach(b => { b.classList.toggle("on", b.dataset.tab === name); b.setAttribute("aria-current", b.dataset.tab === name ? "page" : "false"); });
   document.querySelectorAll("main .tab").forEach(t => t.hidden = t.id !== "tab-" + name);
-  history.replaceState(null, "", "#" + name);
+  history.replaceState(history.state, "", "#" + name);
   ST.tab = name;
   renderAll(name);
+  syncBack();
+}
+
+// ---------- 휴대폰 뒤로 가기 ----------
+// 창이 열려 있으면 창만 닫고, 다른 탭이면 오늘 탭으로, 오늘 탭이면 앱에서 나간다.
+// 방문 기록의 깊이(state.d)를 화면 깊이(다른 탭 +1, 창 +1)에 맞춰 둔다.
+let backBusy = false; // 우리가 부른 history.go가 끝나기를 기다리는 중
+const openModals = () => [...document.querySelectorAll(".modal:not([hidden])")];
+const backDepth = () => (ST.tab === "home" ? 0 : 1) + (openModals().length ? 1 : 0);
+function syncBack() {
+  if (backBusy) return;
+  const want = backDepth();
+  let d = history.state?.d || 0;
+  if (d > want) { backBusy = true; history.go(want - d); return; }
+  while (d < want) history.pushState({ d: ++d }, "", "#" + ST.tab);
+}
+function onBack() {
+  if (location.hash.startsWith("#d=")) return location.reload(); // 앱을 켜 둔 채 공유 링크를 붙여 넣은 때
+  if (!backBusy) {
+    const d = history.state?.d || 0;
+    if (d < backDepth()) openModals().forEach(m => m.hidden = true);
+    if (d < backDepth()) switchTab("home");
+  }
+  backBusy = false;
+  history.replaceState(history.state, "", "#" + ST.tab);
+  syncBack();
 }
 
 // ---------- 렌더링 ----------
@@ -312,11 +338,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("btnSaveProfile").onclick = saveFromForms;
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => b.closest(".modal").hidden = true);
   // 모달 닫기 강화 — ESC 키·배경(어두운 오버레이) 클릭으로도 닫히게
+  history.scrollRestoration = "manual"; // 창을 닫을 때 화면이 튀지 않게
+  addEventListener("popstate", onBack);
+  const mo = new MutationObserver(syncBack);
+  document.querySelectorAll(".modal").forEach(m => mo.observe(m, { attributes: true, attributeFilter: ["hidden"] }));
   document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".modal:not([hidden])").forEach(m => m.hidden = true); });
   // 줄·칸으로 만든 단추도 키보드(엔터·스페이스)로 눌리게
   document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.getAttribute("role") === "button" && e.target.tagName !== "BUTTON") { e.preventDefault(); e.target.click(); } });
   // 창이 열리면 초점을 창 안으로, 닫히면 원래 자리로
-  document.querySelectorAll(".modal").forEach(m => { let back = null; new MutationObserver(() => { if (!m.hidden) { back = document.activeElement; m.querySelector(".modal-x")?.focus(); } else if (back && back.isConnected) back.focus(); }).observe(m, { attributes: true, attributeFilter: ["hidden"] }); });
+  document.querySelectorAll(".modal").forEach(m => { let back = null; new MutationObserver(() => { if (!m.hidden) { back = document.activeElement; m.querySelector(".modal-x")?.focus(); } else if (back && back.isConnected) back.focus({ preventScroll: true }); }).observe(m, { attributes: true, attributeFilter: ["hidden"] }); });
   document.querySelectorAll(".modal").forEach(m => m.onclick = e => { if (e.target === m) m.hidden = true; });
   ["form1", "form2"].forEach(id => { const f = $(id); f.nohour.onchange = () => { f.h.disabled = f.mi.disabled = f.nohour.checked; if (f.nohour.checked) { f.h.value = ""; } }; });
   document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
