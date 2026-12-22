@@ -39,6 +39,16 @@ function plutoElon(d) {
 }
 function westPositions(p) { return planetPositions(WEST_PLANETS, p.birth, true); } // 태어난 시각 그대로 — 달은 하루 13° 움직여 정오로 계산하면 최대 6.6° 어긋난다
 
+function synastryOf(pos1, pos2) { // 두 출생 차트의 각 — 서양 탭·커플 비교표 공용
+  const marks = [];
+  let score = 38; // 각 점수가 대부분 +라 평균 +19가 붙는다 — 보통 커플이 57점쯤 되게 맞춤(예전엔 90%가 55점 이상)
+  for (const a of pos1) for (const b of pos2) {
+    const diff = tDiff(a, b), asp = ASPECTS.find(x => Math.abs(diff - x.ang) <= x.orb);
+    if (asp) { score += asp.s; marks.push({ a, b, diff, asp }); }
+  }
+  return { score: Math.max(0, Math.min(100, Math.round(score))), marks };
+}
+
 function renderWestern() {
   const p1 = ST.p1, p2 = ST.p2, zc = zodiacCouple(p1.zodiac, p2.zodiac);
   $("westernCards").innerHTML = `<div class="card gold"><div class="sec-t">별자리 궁합 <small>(태양 별자리)</small></div>
@@ -63,14 +73,7 @@ function renderWestern() {
   }
   const prT = (p, pos) => `<div class="card"><div class="sec-t">${esc(p.name)}의 행성 위치</div><table class="mini-tbl">
     ${pos.map(x => `<tr><td>${x.ko} <small>(${x.mean})</small></td><td><b>${x.elon.toFixed(1)}°</b> · ${esc(x.sign)}${p.profile.h === "" ? ' <small>(시간 모름 — 정오 근사)</small>' : ""}</td></tr>`).join("")}</table></div>`;
-  const marks = [];
-  let score = 38; // 각 점수가 대부분 +라 평균 +19가 붙는다 — 보통 커플이 57점쯤 되게 맞춤(예전엔 90%가 55점 이상)
-  for (const a of pos1) for (const b of pos2) {
-    let diff = Math.abs(a.elon - b.elon) % 360; if (diff > 180) diff = 360 - diff;
-    const asp = ASPECTS.find(x => Math.abs(diff - x.ang) <= x.orb);
-    if (asp) { score += asp.s; marks.push({ a, b, diff, asp }); }
-  }
-  score = Math.max(0, Math.min(100, Math.round(score)));
+  const { score, marks } = synastryOf(pos1, pos2);
   const mkRow = m => `<div class="part"><div class="pt"><span>${m.a.ko} ✕ ${m.b.ko} <span class="pv">${m.asp.ko} · ${m.a.ko} ${esc(m.a.sign)} — ${m.b.ko} ${esc(m.b.sign)}</span></span><span class="ps" style="color:${m.asp.s >= 0 ? "var(--good)" : "var(--bad)"}">${m.asp.s > 0 ? "+" : ""}${m.asp.s}</span></div><div class="px">${esc(m.asp.mean)} (각도 ${m.diff.toFixed(1)}°)</div></div>`;
   $("westernSynastry").innerHTML = `
     <div class="card gold"><div class="sec-t">행성 아스펙트 종합 (synastry)</div>

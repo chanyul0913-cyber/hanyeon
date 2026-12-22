@@ -187,6 +187,12 @@ async function selfTest() {
     lv.add(breakupAnalysis(q(7), q(11), 20261101, new Date(2026, 11, 1, 12)).level.k); }
   ok(lv.size === 3);
 
+  // 19) 시간 모름 범위 — 12시진을 모두 다르게 넣고, 실제 시간을 넣은 점수는 반드시 범위 안
+  const nh = { name: "x", y: 1985, m: 7, d: 9, cal: "solar", leap: false, h: "", mi: 0 }, hr = hourRange(p1, calcPerson(nh));
+  eq(new Set(Array.from({ length: 12 }, (_, i) => calcPerson({ ...nh, h: String(i * 2), mi: 45 }).pillars[3].ji)).size, 12, "시진 12개");
+  for (let h = 0; h < 23; h++) { const v = coupleFixed(p1, calcPerson({ ...nh, h: String(h), mi: 45 })).score; ok(v >= hr.lo && v <= hr.hi); }
+  const kn = calcPerson({ ...nh, h: "10" }); eq(hourRange(kn, kn), null, "시간 아는 두 사람");
+
   // 분포 요약(참고용)
   const dist = { peak: 0, good: 0, normal: 0, care: 0, bad: 0 };
   d = new Date(2026, 10, 15, 12);

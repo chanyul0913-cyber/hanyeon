@@ -15,7 +15,7 @@
 | `js/engine.js` | 사주 계산·십신·지지 관계·12운성·신살·궁합 스코어·합궁 엔진 + 개인 일운(`personDay`)·**일간 강약·공망**(`strength`·`gongmang` — calcPerson에 포함)·**시간대별 운세**(`hourLuck`·`coupleHours`)·**행운 요소**(`luckyOf`)·**택일**(`taekilScan` — 목적별 기준은 `TAEKIL` 표, 건제십이신·손 없는 날)·세운(`getYearGZ`·`yearToneSeries`)·공용 유틸(`josa`·`randN`) (UI 없음) | |
 | `js/app.js` | 입력 폼·탭·localStorage·공유 링크 + **다중 프로필**(설정 창 상단 목록 — `hanyeon_saved`에 커플 최대 8쌍 저장·불러오기·삭제, 저장할 때 자동 등록·"➕ 지금 커플 저장") | |
 | `js/chart.js` | 명반 탭 렌더링 (사주 8자·오행·십신·대운). 카드 빌더 `myeongbanCardHTML(p, gen)`은 이별·재회 상담에서도 재사용. 아래에 **두 사람 세운 비교 그래프**(`coupleSeriesHTML` — yearToneSeries 13년 겹쳐 보기 + 올해부터 함께 좋은 해) | |
-| `js/couple.js` | 궁합 분석 탭 (일주×일주 고정 궁합 + 별자리) | |
+| `js/couple.js` | 궁합 분석 탭 (일주×일주 고정 궁합 + 오행 비교 + **저장한 커플 비교표** `coupleCompareHTML` + 태어난 시간 모를 때 점수 범위 `hourRangeHTML` — 계산은 engine.js `hourRange`) | |
 | `js/daily.js` | 일별 궁합 탭 (월 캘린더·피크·합궁·일 상세 모달) | |
 | `js/western.js` | 서양 점성술: synastry + 트랜짓 일별 궁합(`dailyWestSync`) + 합궁·로또 판정(`lottoOf`·`westMoney`) + **투자 트랜짓**(`investSync` — 금성·목성·토성·명왕성, 정확한 각일수록 강하게 가중 + 달 `moon.mood` 시장 심리), planetPositions 공용화·캐시. 명왕성은 16일 격자 보간(`plutoElon` — 정밀 계산 40ms→캐시, 오차 0.05° 이내를 selftest가 대조). astronomy-engine 있을 때만 | |
 | `js/luck.js` | 재물·애정운 탭 (두 사람 12개월 월운 ★, 계산은 engine.js `monthlyLuck`) | |

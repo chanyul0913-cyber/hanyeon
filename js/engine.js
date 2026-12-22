@@ -281,6 +281,15 @@ function coupleFixed(p1, p2) {
   return { score, grade, parts };
 }
 
+// 태어난 시간을 모르는 사람이 있을 때 — 12시진을 모두 넣어 본 고정 궁합 점수의 최저·최고와 시진별 값. 둘 다 알면 null
+function hourRange(p1, p2) {
+  if (p1.known && p2.known) return null;
+  const all = p => p.known ? [p] : Array.from({ length: 12 }, (_, i) => calcPerson({ ...p.profile, h: String(i * 2), mi: 45 })); // 30분 보정 뒤 각 시진 한가운데쯤
+  const A = all(p1), B = all(p2), one = p1.known || p2.known;
+  const list = A.flatMap((a, i) => B.map((b, j) => ({ ji: one ? (p1.known ? j : i) : -1, score: coupleFixed(a, b).score })));
+  return { lo: Math.min(...list.map(x => x.score)), hi: Math.max(...list.map(x => x.score)), list: one ? list : [] };
+}
+
 // ---------- 월별 재물운·애정운 (월운) ----------
 // AI로또 fortune.js(SAJOO 방식)의 십신 점수를 월주(月柱)에 적용한다. 월주는 양력 m월 15일이 속한 절기월.
 const JI_MAIN = [9, 5, 0, 1, 4, 2, 3, 5, 6, 7, 4, 8]; // 지지 본기 천간(자=계 축=기 인=갑 …)

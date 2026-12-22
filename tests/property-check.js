@@ -77,4 +77,4 @@ const iv = investSync(p1, new Date(2026, 10, 20, 12));
 if (iv.harm.length + iv.tense.length > 16) bad("investSync 쌍 초과");
 
 console.log(P.length ? "❌ 실패 " + P.length + "건:\n" + P.slice(0, 10).join("\n") : "✅ 불변식 전부 통과 (지장간·신살·60갑자·12운성·생극·결정론·범위·스캔 일치)");
-selfTest().then(r => console.log("selfTest:", r.ok ? "ok:true" : "실패 " + JSON.stringify(r.problems.slice(0, 5))));
+selfTest().then(r => { if (P.length || !r.ok) process.exitCode = 1; console.log("selfTest:", r.ok ? "ok:true" : "실패 " + JSON.stringify(r.problems.slice(0, 5))); });
