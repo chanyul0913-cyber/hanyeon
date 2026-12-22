@@ -7,8 +7,8 @@
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 파일을 못 받았을 때 생년월일이 지워지던 버그 수정
-- 캐시 버전: sw CACHE `hanyeon-v74` / index `?v` — engine 46 · app 47 · chart 26 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 36 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 2 · consult 32 · selftest 47 · style 13
+- 최신 커밋: `git log -1` 참고 — 음력·절기를 한국 기준으로 수정
+- 캐시 버전: sw CACHE `hanyeon-v75` / index `?v` — engine 47 · app 47 · chart 27 · couple 26 · daily 37 · western 43 · luck 22 · tojeong 36 · tarot 38 · shinjeom 34 · iching 1 · pickday 3 · diary 1 · transfer 2 · consult 32 · selftest 48 · style 13
 
 ## 현재 위치
 

@@ -92,6 +92,34 @@ function solarCorr(y, m, d, h, mi) {
     return [0, 30, 60, 90].includes(c) ? c : 30;
   } catch { return 30; }
 }
+// ---------- 한국 음력 ----------
+// lunar.js의 음력·절기는 중국 표준시(UTC+8) 기준이다. 합삭이 한국 시각 0~1시인 달은 한국 음력이 하루 늦게 시작하고, 드물게 윤달도 다르다.
+// 1912~2100년 합삭을 astronomy-engine으로 다시 계산해 뽑은 표(1911년까지는 두 나라가 같음). 달 이름은 lunar.js 기준, 음수 = 윤달.
+const KL_LATE = new Set(("1914--5 1914-10 1916-1 1918-11 1919--7 1919-10 1920-10 1923-10 1924-2 1925--4 1927-10 1928-9 1931-4 1934-9 1936-6 1942-8 1942-10 1943-11 1944-1 1949-3 1950-2 1950-5 1952-7 1954-1 1955-2 1958-1 1966-1 1968-4 1970-6 1972-12 1973-12 1976-10 1978-3 1982-10 1987-5 1988-1 1989-10 1990-9 1995-7 1995-10 1997-1 1998-12 2001-4 2005-11 2012-5 2012-7 2013-5 2019-11 2020-2 2023-4 2026-9 2027-1 2028-1 2029-6 2031-2 2034-12 2036-11 2040-8 2041-2 2046-5 2048-11 2050-2 2051-7 2052-9 2058-6 2059-9 2060-9 2061-1 2068-6 2069-2 2070-2 2071-3 2080-10 2081-2 2082-7 2082-11 2089-1 2089-8 2092-1 2093-2 2094-2 2096-8 2096-12 2097-7 2098-8 2098-12 2099-3").split(" "));
+const KL_NAME = { "2012-4": -3, "2012--4": 4, "2017-6": -5, "2017--6": 6, "2099--2": 3, "2099-3": -3 };
+const KL_CACHE = {};
+const dayNo = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 864e5);
+function koreanMonths(Y) { // 그 음력 해의 달들 [{m, from(1970-01-01부터의 날수), len}]
+  if (KL_CACHE[Y]) return KL_CACHE[Y];
+  const raw = y => LunarYear.fromYear(y).getMonths().filter(x => x.getYear() === y).map(x => {
+    const s = Solar.fromJulianDay(x.getFirstJulianDay()), k = y + "-" + x.getMonth();
+    return { m: KL_NAME[k] || x.getMonth(), from: dayNo(s.getYear(), s.getMonth(), s.getDay()) + (KL_LATE.has(k) ? 1 : 0) };
+  });
+  const a = raw(Y), end = raw(Y + 1)[0].from;
+  return KL_CACHE[Y] = a.map((x, i) => ({ ...x, len: (i + 1 < a.length ? a[i + 1].from : end) - x.from }));
+}
+function toKoreanLunar(y, m, d) { // 양력 → 한국 음력 {y, m(음수 = 윤달), d}
+  const n = dayNo(y, m, d);
+  for (const Y of [y, y - 1]) { const x = koreanMonths(Y).find(x => n >= x.from && n < x.from + x.len); if (x) return { y: Y, m: x.m, d: n - x.from + 1 }; }
+}
+function fromKoreanLunar(y, m, d) { // 한국 음력 → 양력 Date(UTC 자정), 없는 날짜면 null
+  const x = koreanMonths(y).find(x => x.m === m);
+  return x && d >= 1 && d <= x.len ? new Date((x.from + d - 1) * 864e5) : null;
+}
+const utcSolar = (t, h, mi) => Solar.fromYmdHms(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), h ?? t.getUTCHours(), mi ?? t.getUTCMinutes(), 0);
+// 한국 날짜 하루의 월건·태세 — 그날 안에 절기가 들면 그날부터 새 달(한국 24시 = 중국 23시)
+const gzOfDay = (y, m, d) => { const L = Solar.fromYmdHms(y, m, d, 22, 59, 59).getLunar(); return { month: L.getMonthInGanZhiExact(), year: L.getYearInGanZhiExact() }; };
+
 // profile: {name, y, m, d, cal:"solar"|"lunar", leap:boolean, h:""|"0..23", mi:number}
 function calcPerson(p) {
   if (!window.Solar || !window.Lunar) throw new Error("사주 계산 라이브러리(lunar.js)를 불러오지 못했습니다.");
@@ -101,10 +129,10 @@ function calcPerson(p) {
   let solar;
   try {
     solar = p.cal === "lunar"
-      ? Lunar.fromYmdHms(p.y, p.leap ? -p.m : p.m, p.d, known ? +p.h : 12, known ? +p.mi : 0, 0).getSolar()
+      ? utcSolar(fromKoreanLunar(p.y, p.leap ? -p.m : p.m, p.d), known ? +p.h : 12, known ? +p.mi : 0)
       : Solar.fromYmdHms(p.y, p.m, p.d, known ? +p.h : +12, known ? +p.mi : 0, 0);
   } catch {
-    throw new Error(p.cal === "lunar" && p.leap ? `${p.y}년에는 음력 ${p.m}월 윤달이 없습니다.` : "존재하지 않는 날짜입니다.");
+    throw new Error(p.cal === "lunar" && p.leap && !koreanMonths(p.y).some(x => x.m === -p.m) ? `${p.y}년에는 음력 ${p.m}월 윤달이 없습니다.` : "존재하지 않는 날짜입니다.");
   }
   const chk = new Date(solar.getYear(), solar.getMonth() - 1, solar.getDay());
   if (chk.getMonth() !== solar.getMonth() - 1) throw new Error("존재하지 않는 날짜입니다.");
@@ -113,9 +141,10 @@ function calcPerson(p) {
   const corr = solarCorr(born.getYear(), born.getMonth(), born.getDay(), born.getHour(), born.getMinute());
   const wall = Date.UTC(born.getYear(), born.getMonth() - 1, born.getDay(), born.getHour(), born.getMinute()); // 보는 사람의 시간대(해외·서머타임)가 끼어들지 않게 UTC로만 셈한다
   if (known) { const c = new Date(wall - corr * 60000); solar = Solar.fromYmdHms(c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate(), c.getUTCHours(), c.getUTCMinutes(), 0); } // 서울 태양시 보정
-  const ec = solar.getLunar().getEightChar();
+  const birthAt = new Date(wall - (corr + 510) * 60000), termAt = utcSolar(new Date(+birthAt + 288e5)); // 절기는 실제 순간으로 비교 — lunar.js 절기 시각이 중국 표준시라 맞춰 준다
+  const ec = solar.getLunar().getEightChar(), ecTerm = termAt.getLunar().getEightChar(); // 일주·시주는 태양시, 년주·월주는 절기 순간
   const names = ["년주", "월주", "일주", "시주"];
-  const raw = [ec.getYear(), ec.getMonth(), ec.getDay(), known ? ec.getTime() : null];
+  const raw = [ecTerm.getYear(), ecTerm.getMonth(), ec.getDay(), known ? ec.getTime() : null];
   const pillars = raw.map((s, i) => s && { name: names[i], gan: GAN.indexOf(s[0]), ji: JI.indexOf(s[1]), hanja: s });
   // 오행 분포 (시주 모름이면 6글자)
   const cnt = Object.fromEntries(OHS.map(o => [o, 0]));
@@ -149,9 +178,9 @@ function calcPerson(p) {
     ilju: GAN_K[dm.gan] + JI_K[dm.ji] + " (" + dm.hanja + ")",
     jaeOh: OH_KEUK[GAN_OH[dm.gan]],       // 남자 기준 여자=재성
     gwanOh: ohKeukMe(GAN_OH[dm.gan]),     // 여자 기준 남자=관성
-    corr, born, birthAt: new Date(wall - (corr + 510) * 60000), // born 태어난 양력(한국 시계) · birthAt 그 순간(행성 계산용)
+    corr, born, birthAt, termAt, // termAt 절기 비교용(대운) · born 태어난 양력(한국 시계) · birthAt 그 순간(행성 계산용)
     solarYmd: born.toYmd(),
-    lunarYmd: (() => { const L = born.getLunar(); return `${L.getYear()}년 ${L.getMonth() < 0 ? "윤" : ""}${Math.abs(L.getMonth())}월 ${L.getDay()}일`; })(),
+    lunarYmd: (() => { const L = toKoreanLunar(born.getYear(), born.getMonth(), born.getDay()); return `${L.y}년 ${L.m < 0 ? "윤" : ""}${Math.abs(L.m)}월 ${L.d}일`; })(),
     zodiac: zodiacSign(born.getYear(), born.getMonth(), born.getDay())
   };
 }
@@ -429,8 +458,8 @@ function taekilScan(who, key, from, n) {
   const T = TAEKIL[key], out = [];
   for (let i = 0; i < n; i++) {
     const dt = addDays(from, i); if (ymdOf(dt) > 21001231) break;
-    const d = getDayGZ(dt), L = Solar.fromYmdHms(dt.getFullYear(), dt.getMonth() + 1, dt.getDate(), 12, 0, 0).getLunar();
-    const mJi = JI.indexOf(L.getMonthInGanZhi()[1]), yJi = JI.indexOf(L.getYearInGanZhiByLiChun()[1]), jik = JIK[(d.ji - mJi + 12) % 12], ld = L.getDay(), why = [];
+    const d = getDayGZ(dt), ymd = [dt.getFullYear(), dt.getMonth() + 1, dt.getDate()], G = gzOfDay(...ymd);
+    const mJi = JI.indexOf(G.month[1]), yJi = JI.indexOf(G.year[1]), jik = JIK[(d.ji - mJi + 12) % 12], lun = toKoreanLunar(...ymd), ld = lun.d, why = [];
     const add = (t, s) => { if (s) why.push({ t, s: Math.round(s) }); };
     add(`${jik}일`, jik === "파" ? -15 : T.good.includes(jik) ? 9 : T.bad.includes(jik) ? -8 : 0); // 파일 = 월파(그 달과 충)
     if (zaRel(JI_K[yJi], JI_K[d.ji]) === "충") add("세파(그해와 충)", -8);
@@ -446,7 +475,7 @@ function taekilScan(who, key, from, n) {
       if (d.oh === p.yongsin) add(`${nm}용신일`, 5 * w);
       if (p.gongmang.includes(d.ji)) add(`${nm}공망`, -5 * w);
     }
-    out.push({ d: dt, date: ymdOf(dt), dow: dt.getDay(), hanja: d.hanja, jik, son, clash: jik === "파" || why.some(x => x.t.endsWith("일지 충")), lm: (L.getMonth() < 0 ? "윤" : "") + Math.abs(L.getMonth()), ld, why, score: Math.max(0, Math.min(100, 50 + why.reduce((s, x) => s + x.s, 0))) });
+    out.push({ d: dt, date: ymdOf(dt), dow: dt.getDay(), hanja: d.hanja, jik, son, clash: jik === "파" || why.some(x => x.t.endsWith("일지 충")), lm: (lun.m < 0 ? "윤" : "") + Math.abs(lun.m), ld, why, score: Math.max(0, Math.min(100, 50 + why.reduce((s, x) => s + x.s, 0))) });
   }
   return out;
 }
@@ -542,12 +571,12 @@ const tjNum = gz => TJ_GAN[GAN.indexOf(gz[0])] + TJ_JI[JI.indexOf(gz[1])];
 // p: calcPerson 결과, Y: 보고 싶은 해. 음력 생일(그해) 기준, 나이는 세는나이, 나머지 0 → 8·6·3
 function tojeong(p, Y) {
   const [sy, sm, sd] = p.solarYmd.split("-").map(Number);
-  const B = Solar.fromYmd(sy, sm, sd).getLunar(), bm = Math.abs(B.getMonth()), bd = B.getDay();
-  const age = Y - B.getYear() + 1;
+  const B = toKoreanLunar(sy, sm, sd), bm = Math.abs(B.m), bd = B.d;
+  const age = Y - B.y + 1;
   const yearGZ = Lunar.fromYmd(Y, 1, 1).getYearInGanZhi();
-  const mlen = LunarYear.fromYear(Y).getMonth(bm).getDayCount();
-  const ML = Lunar.fromYmd(Y, bm, Math.min(bd, mlen));
-  const mGZ = ML.getMonthInGanZhi(), dGZ = ML.getDayInGanZhi();
+  const mlen = koreanMonths(Y).find(x => x.m === bm).len;
+  const t = fromKoreanLunar(Y, bm, Math.min(bd, mlen)), ymd = [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()];
+  const mGZ = gzOfDay(...ymd).month, dGZ = getDayGZ(new Date(ymd[0], ymd[1] - 1, ymd[2], 12)).hanja;
   const up = (age + tjNum(yearGZ)) % 8 || 8, mid = (mlen + tjNum(mGZ)) % 6 || 6, low = (bd + tjNum(dGZ)) % 3 || 3;
   return { gwae: up * 100 + mid * 10 + low, up, mid, low, age, bm, bd, mlen, yearGZ, mGZ, dGZ, tY: tjNum(yearGZ), tM: tjNum(mGZ), tD: tjNum(dGZ) };
 }

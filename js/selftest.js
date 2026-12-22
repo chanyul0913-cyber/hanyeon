@@ -202,6 +202,14 @@ async function selfTest() {
   eq(calcPerson({ name: "x", y: 1981, m: 9, d: 2, cal: "solar", leap: false, h: "16", mi: 30 }).birthAt.toISOString().slice(0, 16), "1981-09-02T07:30", "출생 순간");
   eq(calcPerson({ name: "x", y: 1990, m: 4, d: 1, cal: "solar", leap: false, h: "2", mi: 45 }).pillars[3].ji, 1, "해외 서머타임 틈 시주(축시)");
 
+  // 22) 한국 음력(중국과 다른 달)·절기 순간 — 설날 1988·1997·2027, 윤달 2012·2017, 2024년 입춘 한국 시각 17:27
+  [[1988, 2, 18, 1988, 1, 1], [1997, 2, 7, 1996, 12, 30], [1997, 2, 8, 1997, 1, 1], [2027, 2, 7, 2027, 1, 1], [2012, 4, 21, 2012, -3, 1], [2017, 6, 24, 2017, -5, 1]].forEach(([y, m, d, Y, M, D]) => {
+    const L = toKoreanLunar(y, m, d); eq([L.y, L.m, L.d].join(), [Y, M, D].join(), `한국 음력 ${y}-${m}-${d}`);
+    eq(fromKoreanLunar(Y, M, D).toISOString().slice(0, 10), new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10), `음력→양력 ${Y}-${M}-${D}`);
+  });
+  const ip = mi => calcPerson({ name: "x", y: 2024, m: 2, d: 4, cal: "solar", leap: false, h: "17", mi }).pillars.slice(0, 2).map(x => x.hanja).join("");
+  eq(ip(20), "癸卯乙丑", "입춘 직전"); eq(ip(35), "甲辰丙寅", "입춘 직후");
+
   // 분포 요약(참고용)
   const dist = { peak: 0, good: 0, normal: 0, care: 0, bad: 0 };
   d = new Date(2026, 10, 15, 12);
