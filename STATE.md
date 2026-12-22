@@ -3,17 +3,17 @@
 > 이 문서는 "지금 프로젝트가 어디에 있는지"를 담는 살아있는 문서다. **세션을 마칠 때마다 최신으로 갱신**한다.
 > 규칙·파일 구조는 `AGENTS.md`, 세션별 작업 이력은 `작업기록.md`를 본다.
 
-최종 갱신: 2026-12-15 (Claude Code)
+최종 갱신: 2026-12-22 (Claude Code)
 
 - 배포: https://chanyul0913-cyber.github.io/hanyeon/ (main push → GitHub Pages 자동 배포, 캐시 최대 10분)
 - 로컬: `python -m http.server 8890` → http://localhost:8890
-- 최신 커밋: `git log -1` 참고 — 일별 궁합 달력이 휴대폰 화면을 넘던 버그 수정(칸 너비 minmax(0,1fr))
-- 캐시 버전: sw CACHE `hanyeon-v65` / index `?v` — engine 40 · app 41 · chart 23 · couple 21 · daily 35 · western 40 · consult 29 · luck 22 · tojeong 35 · tarot 37 · shinjeom 33 · selftest 41 · style 10
+- 최신 커밋: `git log -1` 참고 — 전문 사이트 비교 보강(택일·시간대별 운세·행운·주역 엽전점·타로 배열/기록) + 원진살 표·득령·개인 점수 버그 수정
+- 캐시 버전: sw CACHE `hanyeon-v66` / index `?v` — engine 41 · app 42 · chart 23 · couple 22 · daily 35 · western 40 · consult 30 · luck 22 · tojeong 35 · tarot 38 · shinjeom 34 · iching 1 · pickday 1 · selftest 42 · style 11
 
 ## 현재 위치
 
-- 탭 10개 모두 안정: 오늘 / 운세 상담(아코디언 UX, 13메뉴 — 이별·재회·새 인연 시기·주식 포함) / 일별 궁합(사주+서양합궁+로또 통합 캘린더) / 재물·애정운 / 토정비결 / 신점 / 타로 / 명반 / 궁합 분석 / 서양 점성술
-- 검증 상태: Node `selfTest()` ok:true · 브라우저 10탭 오류 0 · 배포본 반영 확인 완료
+- 탭 10개 모두 안정: 오늘 / 운세 상담(아코디언 UX, 15메뉴 — 시간대별·택일·이별·재회·새 인연 시기·주식 포함) / 일별 궁합(사주+서양합궁+로또 통합 캘린더) / 재물·애정운 / 토정비결 / 신점(오방기·엽전점) / 타로 / 명반 / 궁합 분석 / 서양 점성술
+- 검증 상태: Node `selfTest()` ok:true · 브라우저 10탭 오류 0 · 로컬 휴대폰 폭(375) 10탭·상담 15메뉴·타로 7종 넘침 0(2026-12-22)
 - 사용자 실제 프로필은 각 브라우저 localStorage에 있음(저장소에 없음 — 개인정보 미포함)
 
 ## 다음 할 일 절차 (이어받는 세션용)

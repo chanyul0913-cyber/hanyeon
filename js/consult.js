@@ -5,6 +5,7 @@
 
 const CONSULT_MENU = [
   ["all", "🌟", "종합", "오늘 하루의 전반적인 운세에 대해 알려드립니다"],
+  ["hours", "⏰", "시간대별 운세", "하루 12시진 중 좋은 시간과 조심할 시간을 알려드립니다"],
   ["mind", "🧠", "심리운세", "내 마음과 감정의 흐름을 알려드립니다"],
   ["love", "💗", "애정운세", "나의 사랑과 이성운을 알려드립니다"],
   ["romance", "💞", "연애운세", "우리 사랑의 오늘 상태를 알려드립니다"],
@@ -15,6 +16,7 @@ const CONSULT_MENU = [
   ["stock", "📈", "주식운세", "투자·매매의 컨디션을 알려드립니다"],
   ["health", "🌿", "건강운세", "나의 몸과 마음 건강에 대해 알려드립니다"],
   ["job", "💼", "직업운세", "직업과 관련된 운세를 알려드립니다"],
+  ["pick", "📌", "택일", "데이트·결혼·이사·계약·면접·여행에 좋은 날을 골라 드립니다"],
   ["week", "📅", "週 운세", "일주일간의 운세 흐름을 알려드립니다"],
   ["year", "🗓️", "년 운세", "올해 일년간의 큰 흐름을 알려드립니다"]
 ];
@@ -107,6 +109,8 @@ function buildConsult(key, p, isMale, t, pd) {
   const w = westOf(t), whoIdx = p === ST.p1 ? 1 : 2, Y = t.getFullYear(), m = t.getMonth() + 1;
   const advice = { peak: "기운이 가장 잘 열린 날입니다. 하고 싶었던 만남·말·시작을 이날 하세요.", good: "부드럽게 흐르는 날. 평소 하던 일을 조금 더 밀어붙여도 좋습니다.", normal: "무난한 날입니다. 특별한 기대 없이 리듬을 지키면 충분합니다.", care: "조금 조심스러운 날. 중요한 결정과 예민한 대화는 하루 미루는 것이 유리합니다.", bad: "긴장이 쉽게 생기는 날입니다. 쉬어가고 말을 아끼면 부딪힘을 피합니다." }[pd.grade.k];
   let title = "", rows = [];
+  if (key === "hours") return hoursHTML(p, isMale, t);
+  if (key === "pick") return pickHTML(p, isMale, t);
 
   if (key === "all") {
     title = "종합 — 오늘 하루의 전반적인 운세";
@@ -122,6 +126,7 @@ function buildConsult(key, p, isMale, t, pd) {
     if (pd.inflow === -1) rows.push({ t: "긴장 유입(관살)", s: -4, x: `그날의 ${pd.dayGZ.oh} 기운이 내 일간을 극 — 부담을 느끼기 쉬운 날` });
     pd.ss.forEach(x => rows.push({ t: x.name, s: x.name === "도화살" ? 4 : 3, x: x.desc }));
     if (pd.dayGZ.oh === p.yongsin) rows.push({ t: "용신일", s: 6, x: `가장 부족한 ${p.yongsin} 오행이 들어오는 날 — 균형이 맞아간다` });
+    rows.push({ t: "행운 요소", s: 0, x: luckyLine(luckyOf(p, isMale, t)) });
     if (p.strength) rows.push({ t: `일간 강약 — ${p.strength.kind}`, s: 0, x: p.strength.kind === "신강" ? "자주적·추진력이 강한 사주 — 기운이 차오르는 날에 힘이 센다" : p.strength.kind === "신약" ? "유연하고 받아들이는 힘이 강한 사주 — 돕는 기운이 들어오는 날 잘 풀린다" : "균형 잡힌 사주 — 흐름을 따르면 무난하다" });
     rows.push(...gradeRow(pd));
     return wrap(title, pd, rows, advice);
@@ -305,7 +310,7 @@ function buildConsult(key, p, isMale, t, pd) {
       if (dow) kind.push("매력 상승(도화)");
       if (gui) kind.push("귀인의 소개");
       if (sp) kind.push("배우자궁 육합(마음이 열림)");
-      days.push({ date: pd2.date, score: pd2.score + (isJaeDay ? 6 : 0) + (dow ? 4 : 0) + (gui ? 3 : 0), kind: kind.join(" + ") });
+      days.push({ date: pd2.date, score: pd2.score + (isJaeDay ? 14 : 0) + (dow ? 9 : 0) + (gui ? 7 : 0), kind: kind.join(" + ") });
     }
     days.sort((a, b) => b.score - a.score);
     const top = days.slice(0, 10);

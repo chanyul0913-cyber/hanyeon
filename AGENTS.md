@@ -12,7 +12,7 @@
 |---|---|---|
 | `js/vendor/lunar.js` | lunar-javascript 1.7.7(6tail, MIT) — 사주·만세력·대운 계산 라이브러리 | 예 |
 | `js/vendor/astronomy.js` | astronomy-engine(MIT) — 서양 점성술 행성 위치 | 예 |
-| `js/engine.js` | 사주 계산·십신·지지 관계·12운성·신살·궁합 스코어·합궁 엔진 + 개인 일운(`personDay`)·**일간 강약·공망**(`strength`·`gongmang` — calcPerson에 포함)·세운(`getYearGZ`·`yearToneSeries`)·공용 유틸(`josa`·`randN`) (UI 없음) | |
+| `js/engine.js` | 사주 계산·십신·지지 관계·12운성·신살·궁합 스코어·합궁 엔진 + 개인 일운(`personDay`)·**일간 강약·공망**(`strength`·`gongmang` — calcPerson에 포함)·**시간대별 운세**(`hourLuck`·`coupleHours`)·**행운 요소**(`luckyOf`)·**택일**(`taekilScan` — 목적별 기준은 `TAEKIL` 표, 건제십이신·손 없는 날)·세운(`getYearGZ`·`yearToneSeries`)·공용 유틸(`josa`·`randN`) (UI 없음) | |
 | `js/app.js` | 입력 폼·탭·localStorage·공유 링크 + **다중 프로필**(설정 창 상단 목록 — `hanyeon_saved`에 커플 최대 8쌍 저장·불러오기·삭제, 저장할 때 자동 등록·"➕ 지금 커플 저장") | |
 | `js/chart.js` | 명반 탭 렌더링 (사주 8자·오행·십신·대운). 카드 빌더 `myeongbanCardHTML(p, gen)`은 이별·재회 상담에서도 재사용. 아래에 **두 사람 세운 비교 그래프**(`coupleSeriesHTML` — yearToneSeries 13년 겹쳐 보기 + 올해부터 함께 좋은 해) | |
 | `js/couple.js` | 궁합 분석 탭 (일주×일주 고정 궁합 + 별자리) | |
@@ -20,8 +20,10 @@
 | `js/western.js` | 서양 점성술: synastry + 트랜짓 일별 궁합(`dailyWestSync`) + 합궁·로또 판정(`lottoOf`·`westMoney`) + **투자 트랜짓**(`investSync` — 금성·목성·토성·명왕성, 정확한 각일수록 강하게 가중 + 달 `moon.mood` 시장 심리), planetPositions 공용화·캐시. 명왕성은 16일 격자 보간(`plutoElon` — 정밀 계산 40ms→캐시, 오차 0.05° 이내를 selftest가 대조). astronomy-engine 있을 때만 | |
 | `js/luck.js` | 재물·애정운 탭 (두 사람 12개월 월운 ★, 계산은 engine.js `monthlyLuck`) | |
 | `js/tojeong.js` | 토정비결 탭 (144괘 원문·풀이 데이터, 괘 계산은 engine.js `tojeong`) | |
-| `js/tarot.js` | 타로 탭 (78장 덱 — 메이저 22 + 마이너 56(`TAROT_SUITS`를 `TAROT`에 이어 붙임, 이름 표시는 `tarotName`), 그녀·그의 마음 3장 + 예/아니오 한 장(`renderTarotYN`)) | |
-| `js/shinjeom.js` | 신점 탭 (오방기 뽑기 — 전체운 2깃발 + 월별 12깃발, 월운에 따라 가중) | |
+| `js/tarot.js` | 타로 탭 (78장 덱 — 메이저 22 + 마이너 56(`TAROT_SUITS`를 `TAROT`에 이어 붙임, 이름 표시는 `tarotName`), 그녀·그의 마음 3장 + 예/아니오(`renderTarotYN`) + 양자택일 5장·켈틱 크로스 10장(`TAROT_SPREADS`) + 오늘의 카드(자정까지 고정, `hanyeon_tarot_day`) + 기록·통계(`hanyeon_tarot_log`, 최근 60개) + 카드 조합 해석(`tarotInsight`)) | |
+| `js/shinjeom.js` | 신점 탭 (오방기 뽑기 — 전체운 2깃발 + 월별 12깃발, 월운에 따라 가중 / 엽전점으로 전환 `setShinjeomMode`) | |
+| `js/iching.js` | 신점 탭의 엽전점 — 척전법으로 주역 64괘(본괘·변효·지괘). 데이터 `GWAE64`는 [아래괘+위괘, 이름, 톤, 전체, 연애] 순서 | |
+| `js/pickday.js` | 시간대별 운세·택일(상담 메뉴)·오늘의 행운(홈) 화면. 계산은 engine.js | |
 | `js/consult.js` | 운세 상담 탭 (사람·날짜 선택 → 종합·심리·애정·연애·타로·재물·**주식**·건강·직업·주간·년간 11메뉴 아코디언 — engine.js `personDay` 등으로 계산, 날짜 clamp 1900~2100). 타로(타로운세 3장·이별 5장)는 tarot.js `drawTarotCards`(randN 난수)로 메뉴 열기·다시 뽑기·조건 변경 때마다 새로 섞고, 같은 조건의 다시 그리기에는 패 유지(`tarotSpread`). 종합에는 **십신 조합 해석**(천간·지지 십신 범주 15쌍 `COMBO` — 키는 ORDER 정렬 순서와 같아야 맞음), 주식운세는 `stockDay`(사주 재물×3+금성+느린 행성 배경(목성·토성·명왕성 합계를 ±4로 제한 — 한 각에 몇 달~몇 년 머물러 매일 같은 쪽으로 쏠리는 것 방지)+달 심리×1.5+판단 컨디션×1.5, 현물·파생 점수도 느린 행성은 ±2 이내, 임계 `STOCK_TH`·`SPOT_TH`·`DERIV_TH` 5,840일 분포 보정) + 7일 매매 타이밍 표, 이별·재회는 고른 날짜 기준(`breakupAnalysis` 4번째 인자 asOf), 년 운세는 **연간 리포트**(강약×세운·내년 비교·일지 충 달·12개월 표). 연애운세는 공통 속궁합(dailySync) + 고른 사람(나)·상대 각자의 personDay(이성 기운일·일지 합충·도화)를 함께 보여 남녀 결과가 달라야 한다 | |
 | `js/selftest.js` | 자가 점검 (`await selfTest()` 콘솔) | |
 | `tests/property-check.js` | 계산 불변식 전수 검증(Node 전용) — 지장간 본기·신살 표 완전성·60갑자 3년 연속·12운성 유니크·생극 일관·결정론·스캔 일치. `node tests/property-check.js` | |
@@ -43,5 +45,7 @@
 - 서울 태양시 30분 보정(동경 135° vs 127°) 규칙 유지.
 - 시간을 모르면 시주를 계산하지 않는다(12:00 가정 표시 없이 `시주: 모름`).
 - 비밀번호 잠금 없음(사용자 요청으로 제거). 생년월일은 각 브라우저 localStorage에만 저장.
+- **그림문자**: 유니코드 13 이후 것(예: 동전·요술봉)은 윈도우 10 등에서 깨져 보이므로 쓰지 않는다(2026-12-22).
+- **개인 하루 점수**(`personDay`)는 원점수를 2.3배로 펴서 5단계가 모두 나오게 보정했다. 가중치를 바꾸면 1년 분포를 다시 확인(selftest가 4단계 이상인지 검사).
 - 커밋: 작업 단위마다 한국어 한 줄 요약 커밋.
 - **세션 종료 인수인계 (2026-11-18 사용자 지시 — 말하지 않아도 항상 적용)**: 작업을 끝낼 때마다 사용자가 묻지 않아도 ① 모든 변경 커밋·push(작업 트리 비움) ② 이 파일의 파일 구조·규칙이 최신인지 확인·갱신 ③ `작업기록.md`에 날짜별 기록(한 일·검증 결과·남은 과제) ④ `STATE.md`(현재 위치·다음 할 일 절차) 갱신. 다음 세션(Claude Code 포함)은 `CLAUDE.md`→이 문서→`STATE.md`만 읽고 바로 이어서 작업할 수 있어야 한다.

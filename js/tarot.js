@@ -32,7 +32,7 @@ const TAROT = [
 const TAROT_RANK = ["에이스", "2", "3", "4", "5", "6", "7", "8", "9", "10", "시종", "기사", "여왕", "왕"];
 const TAROT_RANK_EN = ["Ace", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Page", "Knight", "Queen", "King"];
 const TAROT_SUITS = [
-  ["완드", "🪄", "Wands", [
+  ["완드", "🌿", "Wands", [
     ["새 설렘과 적극적인 끌림이 시작됩니다.", "설렘이 식었거나 시작이 자꾸 미뤄집니다.", 1, -1],
     ["관계의 다음 단계를 계획하며 앞날을 그려 봅니다.", "망설이며 결정을 미루고 있습니다.", 1, -1],
     ["관계가 넓어지고 기다리던 소식이 다가옵니다.", "기대만큼 진전이 없어 답답합니다.", 1, -1],
@@ -77,7 +77,7 @@ const TAROT_SUITS = [
     ["생각을 바로 행동으로 옮기려 서두릅니다.", "성급한 말로 일을 그르칠 수 있습니다.", 0, -1],
     ["냉정하지만 솔직하고 분명한 태도입니다.", "차갑고 날카롭게 대합니다.", 0, -1],
     ["이성적으로 판단하고 공정하게 대하려 합니다.", "감정 없이 계산적으로 대합니다.", 0, -1]]],
-  ["펜타클", "🪙", "Pentacles", [
+  ["펜타클", "💰", "Pentacles", [
     ["현실적인 안정과 진지한 시작이 보입니다.", "현실 문제로 시작이 미뤄집니다.", 1, -1],
     ["바쁜 일상 속에서 관계를 맞춰 갑니다.", "일과 관계 사이에서 균형을 잃었습니다.", 0, -1],
     ["함께 노력해 관계를 쌓아 갑니다.", "손발이 맞지 않아 삐걱거립니다.", 1, -1],
@@ -101,16 +101,18 @@ const TAROT_POS = ["과거 — 그동안 나를 어떻게 느껴 왔나", "현�
 // 78장에서 n장을 중복 없이 뽑는다(정·역방향 포함) — 타로 탭·운세 상담(타로운세·이별 5장) 공용. randN은 crypto 없는 환경 폴백 포함
 function drawTarotCards(n) { const r = randN(n * 2), pool = TAROT.map((_, i) => i); return Array.from({ length: n }, (_, k) => ({ i: pool.splice(r[k] % pool.length, 1)[0], rev: r[n + k] % 2 === 1 })); }
 
-function drawTarot() { ST.tarot = drawTarotCards(ST.tarotDir === "yn" ? 1 : 3); renderTarot(); }
+function drawTarot() { ST.tarot = drawTarotCards(ST.tarotDir === "yn" ? 1 : TAROT_SPREADS[ST.tarotDir] ? TAROT_SPREADS[ST.tarotDir].pos.length : 3); ST.tarotSaved = false; renderTarot(); }
 
-function setTarotDir(k) { ST.tarotDir = k; ST.tarot = null; renderTarot(); } // 질문이 바뀌면 새로 뽑기
+function setTarotDir(k) { ST.tarotDir = k; ST.tarot = null; ST.tarotSaved = false; renderTarot(); } // 질문이 바뀌면 새로 뽑기
 
 function renderTarot() {
   const her = ST.tarotDir === "me" ? "남자" : "여자", me = ST.tarotDir === "me" ? "여자" : "남자"; // 마음의 주인·받는 사람 — 설정 칸(남자·여자) 기준
   const dirBtn = (k, label) => `<button onclick="setTarotDir('${k}')" style="${(ST.tarotDir || "her") === k ? "border-color:var(--gold);color:var(--gold2);font-weight:700" : ""}">${label}</button>`;
-  const head = `<div class="chips" style="justify-content:center;margin-bottom:12px"><span style="color:var(--sub);font-size:13px">누구의 마음을 볼까요?</span>
-    ${dirBtn("her", "여자의 마음 (남자가 뽑을 때)")}${dirBtn("me", "남자의 마음 (여자가 뽑을 때)")}${dirBtn("yn", "❓ 예/아니오 한 장")}</div>`;
+  const head = `<div class="chips" style="justify-content:center;margin-bottom:12px">${dirBtn("her", "여자의 마음 3장")}${dirBtn("me", "남자의 마음 3장")}${dirBtn("day", "☀️ 오늘의 카드")}${dirBtn("yn", "❓ 예/아니오")}${dirBtn("choice", "⚖️ 양자택일 5장")}${dirBtn("celtic", "✚ 켈틱 크로스 10장")}${dirBtn("log", "📓 기록")}</div>`;
   if (ST.tarotDir === "yn") return renderTarotYN(head);
+  if (ST.tarotDir === "day") return renderTarotDay(head);
+  if (ST.tarotDir === "log") return renderTarotLog(head);
+  if (TAROT_SPREADS[ST.tarotDir]) return renderTarotSpread(head, TAROT_SPREADS[ST.tarotDir]);
   if (!ST.tarot) {
     $("tarotBody").innerHTML = head + `<div class="card gold" style="text-align:center"><div class="sec-t" style="justify-content:center">${her}의 마음 — 타로 3장</div>
       <div style="color:var(--sub);margin:6px 0 14px">마음속으로 ${her}를 떠올리고 카드를 뽑으세요. 과거 · 현재 · 미래 세 장으로 ${me}를 향한 마음을 읽습니다.</div>
@@ -130,8 +132,8 @@ function renderTarot() {
       <b style="font-family:var(--serif);font-size:18px">${tarotName(c.t)}</b><div style="font-size:12px;color:var(--sub)">${c.t[2]} · ${c.rev ? "역방향" : "정방향"}</div>
       <div class="reason" style="text-align:left;margin-top:10px">${esc(c.text)}</div></div>`).join("")}
   </div>
-  <div class="card"><div class="sec-t">종합 — ${me}를 향한 ${her}의 마음</div><div class="reason">${esc(verdict)}</div>
-    <div style="margin-top:12px;text-align:center"><button onclick="drawTarot()">🔄 다시 뽑기</button></div>
+  <div class="card"><div class="sec-t">종합 — ${me}를 향한 ${her}의 마음</div><div class="reason">${esc(verdict)}</div>${tarotInsight(ST.tarot)}
+    <div class="chips" style="justify-content:center;margin-top:12px"><button onclick="drawTarot()">🔄 다시 뽑기</button>${tarotSaveBtn()}</div>
     <div style="font-size:12px;color:var(--sub);margin-top:8px">타로는 마음을 돌아보는 재미용 점입니다. 실제 마음은 대화로 확인하세요.</div></div>`;
 }
 
@@ -152,6 +154,92 @@ function renderTarotYN(head) {
     <b style="font-family:var(--serif);font-size:18px">${tarotName(t)}</b><div style="font-size:12px;color:var(--sub)">${t[2]} · ${c.rev ? "역방향" : "정방향"}</div>
     <div style="font-size:30px;font-weight:800;margin:12px 0;color:${ans[1]}">${ans[0]}</div>
     <div class="reason" style="text-align:left">${esc(t[c.rev ? 5 : 4])}<div class="rx" style="margin-top:6px">${ans[2]}</div></div>
-    <div style="margin-top:12px"><button onclick="drawTarot()">🔄 다른 질문으로 다시 뽑기</button></div>
+    <div class="chips" style="justify-content:center;margin-top:12px"><button onclick="drawTarot()">🔄 다른 질문으로 다시 뽑기</button>${tarotSaveBtn()}</div>
     <div style="font-size:12px;color:var(--sub);margin-top:8px">같은 질문을 여러 번 뽑으면 답이 흐려집니다. 질문 하나에 한 번만 뽑는 것이 타로의 원칙입니다.</div></div>`;
+}
+
+// ---------- 여러 장 배열 (전문 타로 앱의 대표 배열) ----------
+// w: 종합 점수 가중치 — 결과·현재 자리를 무겁게 본다
+const TAROT_SPREADS = {
+  celtic: { name: "켈틱 크로스", intro: "한 가지 고민을 깊게 볼 때 쓰는 가장 유명한 배열입니다. 상황, 걸림돌, 속마음, 주변, 결과를 열 장으로 읽습니다.",
+    pos: ["1. 지금의 상황", "2. 가로막는 것", "3. 바라는 목표", "4. 깊은 속마음", "5. 지나간 일", "6. 곧 다가올 일", "7. 나의 태도", "8. 상대와 주변", "9. 기대와 두려움", "10. 최종 결과"], w: [2, 1, 1, 1, 0, 2, 1, 1, 0, 3] },
+  choice: { name: "양자택일", intro: "두 가지 길 사이에서 망설일 때 씁니다. 마음속으로 A와 B를 정한 뒤 뽑으세요.",
+    pos: ["지금의 나", "A를 고르면", "A의 결과", "B를 고르면", "B의 결과"], w: [0, 1, 2, 1, 2] }
+};
+const tarotTone = c => TAROT[c.i][c.rev ? 7 : 6];
+const tarotSuit = i => i < 22 ? "메이저" : TAROT_SUITS[Math.floor((i - 22) / 14)][0];
+const TAROT_SUIT_TIP = { 메이저: "큰 흐름과 전환점의 카드가 많습니다. 가볍게 지나갈 일이 아닙니다.", 완드: "완드가 많습니다. 열정과 행동이 핵심입니다.", 컵: "컵이 많습니다. 감정과 사랑이 핵심입니다.", 소드: "소드가 많습니다. 생각과 갈등, 말이 핵심입니다.", 펜타클: "펜타클이 많습니다. 돈과 생활, 안정이 핵심입니다." };
+// 카드 조합 해석 — 한 장씩이 아니라 전체에서 무엇이 많은지 본다. 메이저는 덱의 28%라 절반 이상일 때만
+function tarotInsight(cards) {
+  const n = cards.length, cnt = {}, out = []; cards.forEach(c => { const k = tarotSuit(c.i); cnt[k] = (cnt[k] || 0) + 1; });
+  Object.entries(cnt).forEach(([k, v]) => { if (v >= 2 && v / n >= (k === "메이저" ? 0.5 : 0.4)) out.push(`${TAROT_SUIT_TIP[k]} (${v}장)`); });
+  const rev = cards.filter(c => c.rev).length;
+  if (rev / n >= 0.7) out.push(`역방향이 ${rev}장입니다. 기운이 안으로 막혀 있으니 서두르지 마세요.`); else if (rev === 0) out.push("모두 정방향입니다. 기운이 막힘없이 드러납니다.");
+  return out.length ? `<div class="reason"><b>카드 조합</b><div class="rx">${out.join("<br>")}</div></div>` : "";
+}
+function renderTarotSpread(head, S) {
+  if (!ST.tarot || ST.tarot.length !== S.pos.length) {
+    $("tarotBody").innerHTML = head + `<div class="card gold" style="text-align:center"><div class="sec-t" style="justify-content:center">${S.name} — 타로 ${S.pos.length}장</div>
+      <div style="color:var(--sub);margin:6px 0 14px">${S.intro}</div><button onclick="drawTarot()" style="font-size:16px;padding:10px 22px">🃏 카드 ${S.pos.length}장 뽑기</button></div>`;
+    return;
+  }
+  const T = ST.tarot.map(tarotTone), sum = T.reduce((a, x, k) => a + x * S.w[k], 0);
+  let verdict;
+  if (S.pos.length === 5) { const a = T[1] + T[2] * 2, b = T[3] + T[4] * 2; verdict = a === b ? "두 길의 기운이 비슷합니다. 카드보다 내 마음이 더 끌리는 쪽을 고르세요." : `${a > b ? "A" : "B"} 쪽의 흐름이 더 좋습니다. ${Math.abs(a - b) >= 4 ? "차이가 뚜렷합니다." : "차이가 크지는 않으니 현실 조건도 함께 보세요."}`; }
+  else verdict = sum >= 5 ? "전체 흐름이 밝습니다. 바라는 쪽으로 움직여도 좋습니다." : sum >= 1 ? "좋은 쪽으로 기울어 있습니다. 2번 '가로막는 것'만 풀면 한결 쉬워집니다." : sum >= -4 ? "좋고 나쁨이 섞여 있습니다. 7번 '나의 태도'가 결과를 바꿀 열쇠입니다." : "지금은 힘을 아낄 때입니다. 결론을 내리지 말고 4번 '깊은 속마음'부터 돌아보세요.";
+  $("tarotBody").innerHTML = head + `<div class="card gold"><div class="sec-t">${S.name}</div>
+    <div class="tspread">${ST.tarot.map((c, k) => { const t = TAROT[c.i], tone = T[k]; return `<div class="tcell" style="animation-delay:${k * 70}ms"><small>${S.pos[k]}</small><div class="tsym" style="${c.rev ? "transform:rotate(180deg)" : ""}">${t[3]}</div>
+      <div class="tx"><b>${tarotName(t)}</b> <small style="color:${tone > 0 ? "var(--good)" : tone < 0 ? "var(--bad)" : "var(--sub)"}">${c.rev ? "역방향" : "정방향"} · ${tone > 0 ? "긍정" : tone < 0 ? "주의" : "복합"}</small><div>${esc(t[c.rev ? 5 : 4])}</div></div></div>`; }).join("")}</div>
+    <div class="reason" style="border-left-color:var(--gold)"><b>종합</b> — ${verdict}</div>${tarotInsight(ST.tarot)}
+    <div class="chips" style="justify-content:center;margin-top:12px"><button onclick="drawTarot()">🔄 새 질문으로 다시 뽑기</button>${tarotSaveBtn()}</div></div>`;
+}
+
+// ---------- 오늘의 카드 — 하루에 한 장, 자정까지 같은 카드 ----------
+const LS_TAROT_DAY = "hanyeon_tarot_day", LS_TAROT_LOG = "hanyeon_tarot_log";
+const lsRead = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const lsWrite = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const okCard = c => c && Number.isInteger(c.i) && !!TAROT[c.i];
+function drawTarotDay() { const [c] = drawTarotCards(1); ST.tarotDay = { d: ymdOf(today()), i: c.i, rev: c.rev }; lsWrite(LS_TAROT_DAY, ST.tarotDay); ST.tarotSaved = false; renderTarot(); }
+function renderTarotDay(head) {
+  const c = ST.tarotDay || lsRead(LS_TAROT_DAY, null);
+  if (!okCard(c) || c.d !== ymdOf(today())) {
+    ST.tarot = null;
+    $("tarotBody").innerHTML = head + `<div class="card gold" style="text-align:center"><div class="sec-t" style="justify-content:center">오늘의 카드</div>
+      <div style="color:var(--sub);margin:6px 0 14px">하루에 한 장만 뽑습니다. 뽑은 카드는 자정까지 바뀌지 않습니다.</div><button onclick="drawTarotDay()" style="font-size:16px;padding:10px 22px">☀️ 오늘의 카드 뽑기</button></div>`;
+    return;
+  }
+  ST.tarot = [{ i: c.i, rev: !!c.rev }];
+  const t = TAROT[c.i], tone = tarotTone(c);
+  $("tarotBody").innerHTML = head + `<div class="card gold" style="text-align:center"><div style="font-size:12px;color:var(--sub)">${fmtYMD(c.d)} 오늘의 카드</div>
+    <div style="font-size:60px;margin:8px 0;${c.rev ? "transform:rotate(180deg)" : ""}">${t[3]}</div><b style="font-family:var(--serif);font-size:20px">${tarotName(t)}</b>
+    <div style="font-size:12px;color:var(--sub)">${t[2]} · ${c.rev ? "역방향" : "정방향"} · ${tarotSuit(c.i)}</div>
+    <div class="reason" style="text-align:left;margin-top:10px">${esc(t[c.rev ? 5 : 4])}<div class="rx" style="margin-top:4px">${tone > 0 ? "오늘은 마음을 표현하고 먼저 움직여도 좋습니다." : tone < 0 ? "오늘은 한 박자 쉬고, 중요한 말은 내일로 미루세요." : "오늘은 살피는 날입니다. 상대의 이야기를 먼저 들어 보세요."}</div></div>
+    <div class="chips" style="justify-content:center">${tarotSaveBtn()}</div></div>`;
+}
+
+// ---------- 타로 기록 — 이 브라우저에만 저장, 최근 60개 ----------
+const TAROT_KIND = { her: "여자의 마음", me: "남자의 마음", day: "오늘의 카드", yn: "예/아니오", choice: "양자택일", celtic: "켈틱 크로스" };
+const loadTarotLog = () => { const a = lsRead(LS_TAROT_LOG, []); return Array.isArray(a) ? a.filter(x => x && Array.isArray(x.c) && x.c.length && x.c.every(okCard)) : []; };
+const tarotSaveBtn = () => ST.tarotSaved ? `<button disabled>✓ 저장됨</button>` : `<button onclick="saveTarotLog()">📓 기록에 저장</button>`;
+function saveTarotLog() {
+  if (!ST.tarot) return;
+  const q = prompt("무엇을 물었나요? (비워 두어도 됩니다)", ""); if (q === null) return;
+  const ok = lsWrite(LS_TAROT_LOG, [{ t: Date.now(), k: ST.tarotDir || "her", q: q.trim().slice(0, 100), n: "", c: ST.tarot.map(c => ({ i: c.i, rev: c.rev })) }, ...loadTarotLog()].slice(0, 60));
+  if (!ok) { alert("이 브라우저에 저장할 수 없습니다."); return; }
+  ST.tarotSaved = true; renderTarot();
+}
+function noteTarotLog(t, v) { lsWrite(LS_TAROT_LOG, loadTarotLog().map(x => x.t === t ? { ...x, n: v.trim().slice(0, 300) } : x)); }
+function delTarotLog(t) { if (!confirm("이 기록을 지울까요?")) return; lsWrite(LS_TAROT_LOG, loadTarotLog().filter(x => x.t !== t)); renderTarot(); }
+function renderTarotLog(head) {
+  const log = loadTarotLog(), all = log.flatMap(x => x.c), cnt = {}, suit = {};
+  all.forEach(c => { cnt[c.i] = (cnt[c.i] || 0) + 1; const k = tarotSuit(c.i); suit[k] = (suit[k] || 0) + 1; });
+  const often = Object.entries(cnt).filter(([, v]) => v > 1).sort((a, b) => b[1] - a[1]).slice(0, 3), pct = n => Math.round(n / all.length * 100);
+  $("tarotBody").innerHTML = head + (log.length ? `<div class="card gold"><div class="sec-t">나의 타로 통계 <small>기록 ${log.length}개 · 카드 ${all.length}장</small></div>
+    <div class="reason"><b>자주 나온 카드</b> — ${often.map(([i, v]) => `${TAROT[i][3]} ${tarotName(TAROT[i])} ${v}번`).join(" · ") || "아직 두 번 이상 나온 카드가 없습니다"}</div>
+    <div class="reason"><b>무늬 비율</b> — ${["메이저", "완드", "컵", "소드", "펜타클"].filter(k => suit[k]).map(k => `${k} ${pct(suit[k])}%`).join(" · ")}<div class="rx">정방향 ${pct(all.filter(c => !c.rev).length)}% · 긍정 카드 ${pct(all.filter(c => tarotTone(c) > 0).length)}%</div></div></div>
+    ${log.map(x => { const d = new Date(x.t); return `<div class="card"><div class="sec-t">${TAROT_KIND[x.k] || "타로"} <small>${fmtYMD(d)} ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}</small><span style="flex:1"></span><button onclick="delTarotLog(${Number(x.t)})" style="font-size:12px;padding:4px 10px">지우기</button></div>
+      ${x.q ? `<div style="margin-bottom:6px"><b>${esc(x.q)}</b></div>` : ""}<div style="font-size:13px;color:var(--sub)">${x.c.map(c => `${TAROT[c.i][3]} ${tarotName(TAROT[c.i])}${c.rev ? "(역)" : ""}`).join(" · ")}</div>
+      <input placeholder="실제로 어떻게 됐는지 적어 두세요" value="${esc(x.n || "")}" maxlength="300" onchange="noteTarotLog(${Number(x.t)}, this.value)" style="width:100%;margin-top:10px"></div>`; }).join("")}
+    <div class="note">기록은 이 브라우저에만 저장되고 최근 60개까지 남습니다.</div>`
+    : `<div class="card gold" style="text-align:center"><div class="sec-t" style="justify-content:center">타로 기록</div><div style="color:var(--sub)">아직 저장한 기록이 없습니다. 카드를 뽑은 뒤 '기록에 저장'을 누르세요. 나중에 맞았는지 적어 두면 통계도 볼 수 있습니다.</div></div>`);
 }

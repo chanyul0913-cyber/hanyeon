@@ -199,6 +199,8 @@ function renderHome() {
       </div>
     </div></div>`;
 
+  $("homeLucky").innerHTML = homeLuckyHTML(t);
+
   // 다가올 특별한 날 (다음 60일)
   let d = addDays(t, 1), list = [];
   for (let i = 0; i < 60; i++) { list.push(dailySync(ST.p1, ST.p2, d)); d = addDays(d, 1); }

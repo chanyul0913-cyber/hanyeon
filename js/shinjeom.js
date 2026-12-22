@@ -30,14 +30,20 @@ function drawShinjeom() {
   renderShinjeom();
 }
 
+function setShinjeomMode(k) { ST.sjMode = k; renderShinjeom(); } // flag 오방기 · coin 엽전점(iching.js)
+
 function setShinjeomWho(k) { ST.sjWho = k; ST.sj = null; renderShinjeom(); }
 
 function renderShinjeom() {
   $("sjTitle").textContent = `${ST.fYear}년`;
+  const coin = ST.sjMode === "coin", md = (k, on, label) => `<button onclick="setShinjeomMode('${k}')" style="${on ? "border-color:var(--gold);color:var(--gold2);font-weight:700" : ""}">${label}</button>`;
+  const modes = `<div class="chips" style="justify-content:center;margin-bottom:12px">${md("flag", !coin, "🎌 오방기 뽑기")}${md("coin", coin, "☯️ 엽전점(주역)")}</div>`;
+  $("sjTitle").parentElement.hidden = coin; // 엽전점은 연도와 무관
+  if (coin) return renderCoins(modes);
   const who = ST.sjWho || "m", p = who === "m" ? ST.p1 : ST.p2;
   const btn = (k, label) => `<button onclick="setShinjeomWho('${k}')" style="${who === k ? "border-color:var(--gold);color:var(--gold2);font-weight:700" : ""}">${label}</button>`;
   const flag = (i, big) => { const f = FLAGS[i]; return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${big ? 64 : 34}px;height:${big ? 84 : 44}px;border-radius:4px 14px 14px 4px;background:${f[2]};color:${i === 1 || i === 2 ? "#222" : "#fff"};font-weight:800;font-size:${big ? 15 : 11}px;box-shadow:0 2px 8px rgba(0,0,0,.4)">${f[1]}</span>`; };
-  const head = `<div class="chips" style="justify-content:center;margin-bottom:12px"><span style="color:var(--sub);font-size:13px">누구의 점을 볼까요?</span>
+  const head = modes + `<div class="chips" style="justify-content:center;margin-bottom:12px"><span style="color:var(--sub);font-size:13px">누구의 점을 볼까요?</span>
     ${btn("m", `남자 · ${esc(ST.p1.name)}`)}${btn("f", `여자 · ${esc(ST.p2.name)}`)}</div>`;
   const s = ST.sj && ST.sj.who === who && ST.sj.year === ST.fYear ? ST.sj : null;
   if (!s) {

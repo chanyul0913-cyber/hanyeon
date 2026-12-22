@@ -30,7 +30,7 @@ const REL_TABLE = [
   ["충",   [["자", "오"], ["축", "미"], ["인", "신"], ["묘", "유"], ["진", "술"], ["사", "해"]]],
   ["형",   [["인", "사"], ["사", "신"], ["인", "신"], ["축", "술"], ["술", "미"], ["축", "미"], ["자", "묘"], ["진", "진"], ["오", "오"], ["유", "유"], ["해", "해"]]],
   ["해",   [["자", "미"], ["축", "오"], ["인", "사"], ["묘", "진"], ["신", "해"], ["유", "술"]]],
-  ["원진", [["자", "술"], ["축", "유"], ["인", "신"], ["묘", "미"], ["진", "오"], ["사", "해"]]],
+  ["원진", [["자", "미"], ["축", "오"], ["인", "유"], ["묘", "신"], ["진", "해"], ["사", "술"]]],
   ["파",   [["자", "유"], ["오", "묘"], ["진", "축"], ["술", "미"], ["인", "해"], ["신", "사"]]]];
 const zaRel = (a, b) => { for (const [k, ps] of REL_TABLE) if (ps.some(([x, y]) => (x === a && y === b) || (x === b && y === a))) return k; return null; };
 
@@ -119,7 +119,7 @@ function calcPerson(p) {
     if (HELP_SS.includes(bg2)) help += wJi; else if (DRAIN_SS.includes(bg2)) drain += wJi;
   });
   const ratio = help + drain ? Math.round((help / (help + drain)) * 100) / 100 : 0.5;
-  const dueRyeok = HELP_SS.includes(GAN_OH[JI_MAIN[pillars[1].ji]]); // 월지 본기가 비겁·인성 = 득령
+  const dueRyeok = HELP_SS.includes(shiShen(dm.gan, JI_MAIN[pillars[1].ji])); // 월지 본기가 비겁·인성 = 득령
   const strength = { kind: ratio >= 0.58 ? "신강" : ratio <= 0.42 ? "신약" : "중화", ratio, help: Math.round(help * 10) / 10, drain: Math.round(drain * 10) / 10, dueRyeok };
   // 용신 정밀화 — 신약이면 돕는 오행(비겁·인성) 중 부족한 것, 신강이면 누르는 오행(재성·식상·관성) 중 부족한 것, 중화면 기존 근사
   const mn = Math.min(...Object.values(cnt));
@@ -338,13 +338,93 @@ function personDay(p, date) {
     + (rel === "육합" ? 8 : rel === "삼합" ? 5 : rel === "충" || rel === "원진" ? -6 : rel === "형" ? -5 : rel === "파" || rel === "해" ? -3 : 0)
     + (d.oh === p.yongsin ? 6 : 0) + (inflow === 1 ? 4 : inflow === -1 ? -4 : 0)
     + (ss.some(x => x.name === "도화살") ? 4 : 0) + (ss.some(x => x.name === "천을귀인") ? 3 : 0);
-  score = Math.max(0, Math.min(100, Math.round(score)));
+  // 원점수는 45~64에 몰려 1년의 98%가 무난·조심이었다 — 가운데(53)를 56점으로 두고 2.3배로 펴서 5단계가 모두 나오게 한다(2026-12-22, 40명×365일 분포)
+  score = Math.max(0, Math.min(100, Math.round(56 + (score - 53) * 2.3)));
   const grade = score >= 82 ? { k: "peak", label: "아주 좋음" }
     : score >= 68 ? { k: "good", label: "좋음" }
     : score >= 52 ? { k: "normal", label: "무난" }
     : score >= 38 ? { k: "care", label: "조심" }
     : { k: "bad", label: "긴장" };
   return { date: ymdOf(date), dayGZ: d, sg, bg, rel, inflow, ws, ss, wealth, score, grade };
+}
+
+// ---------- 시간대별 운세 ----------
+// 시진 12개 — 그날 일간에서 시간 천간을 세운다(오자둔: 갑기일 갑자시부터). 출생 시주와 같은 30분 태양시 보정이라 자시 = 23:30~1:30.
+// 하루 경계는 이 사이트 기준인 자정 — 23:30~자정은 다음 날 자시로 본다.
+const HOUR_RANGE = JI_K.split("").map((_, i) => { const f = h => `${(h + 24) % 24}:30`; return i ? `${f(i * 2 - 1)}~${f(i * 2 + 1)}` : "0:00~1:30"; });
+const hourIndexNow = d => { const m = d.getHours() * 60 + d.getMinutes(); return m >= 1410 ? -1 : Math.floor((m + 30) / 120); };
+function hourLuck(p, isMale, date) {
+  const d = getDayGZ(date), LOVE = isMale ? ["정재", "편재"] : ["정관", "편관"];
+  return HOUR_RANGE.map((range, ji) => {
+    const gan = (d.gan % 5 * 2 + ji) % 10, sg = shiShen(p.dmGan, gan), bg = shiShen(p.dmGan, JI_MAIN[ji]);
+    const rel = zaRel(JI_K[p.dmJi], JI_K[ji]), dRel = zaRel(JI_K[d.ji], JI_K[ji]), ss = shinsalOf(p.dmGan, p.dmJi, ji).map(x => x.name), tags = [];
+    let r = SS_TONE[sg] + SS_TONE[bg] / 2 + ({ 육합: 6, 삼합: 4, 충: -6, 원진: -4, 형: -4, 해: -2, 파: -2 }[rel] || 0) + ({ 육합: 2, 충: -2 }[dRel] || 0);
+    if (rel) tags.push(["육합", "삼합"].includes(rel) ? `일지 ${rel}(편안)` : `일지 ${rel}(말조심)`);
+    if (ss.includes("천을귀인")) { r += 4; tags.push("🤝 귀인"); }
+    if (LOVE.includes(sg) || LOVE.includes(bg) || ss.includes("도화살")) { r += ss.includes("도화살") ? 3 : 1; tags.push("💗 애정"); }
+    if (["정재", "편재"].includes(sg) || ["정재", "편재"].includes(bg)) tags.push("💰 재물");
+    if (GAN_OH[gan] === p.yongsin || JI_OH[ji] === p.yongsin) { r += 3; tags.push("용신"); }
+    return { ji, name: JI_K[ji], range, hanja: GAN[gan] + JI[ji], sg, bg, rel, tags, awake: ji >= 4, score: Math.max(5, Math.min(100, Math.round(46 + r * 4))) };
+  });
+}
+// 두 사람 시간 점수 평균 — 깨어 있는 시간만, 높은 순
+function coupleHours(p1, p2, date) {
+  const a = hourLuck(p1, true, date), b = hourLuck(p2, false, date);
+  return a.map((h, i) => ({ range: h.range, awake: h.awake, score: (h.score + b[i].score) / 2 })).filter(h => h.awake).sort((x, y) => y.score - x.score);
+}
+
+// ---------- 행운 요소 (용신 오행 + 그날 간지) ----------
+// 숫자는 하도수(수1·6 화2·7 목3·8 금4·9 토5·10), 색·방향은 오방색·오방위
+const OH_LUCK = {
+  목: { color: "초록·연두", nums: [3, 8], dir: "동쪽", food: "푸른 채소" }, 화: { color: "빨강·분홍", nums: [2, 7], dir: "남쪽", food: "구이·커피" },
+  토: { color: "노랑·베이지", nums: [5, 10], dir: "집 가까운 곳", food: "밥·고구마" }, 금: { color: "흰색·은색", nums: [4, 9], dir: "서쪽", food: "무·매콤한 음식" },
+  수: { color: "검정·남색", nums: [1, 6], dir: "북쪽", food: "국물·해산물" } };
+const DDI = ["쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지"];
+function luckyOf(p, isMale, date) {
+  const d = getDayGZ(date), y = p.yongsin, clash = OH_KEUK[d.oh] === y; // 그날 기운이 용신을 극하면 사이를 이어 주는 오행(통관)을 쓴다
+  const oh = clash ? OH_GEN[d.oh] : y, h = hourLuck(p, isMale, date).filter(x => x.awake).reduce((a, b) => b.score > a.score ? b : a);
+  return { oh, ...OH_LUCK[oh], avoid: OH_LUCK[ohKeukMe(oh)].color, hour: h.range,
+    ddi: DDI.filter((_, i) => ["육합", "삼합"].includes(zaRel(JI_K[d.ji], JI_K[i]))),
+    why: clash ? `오늘의 ${d.oh} 기운이 용신 ${josa(y, "을", "를")} 눌러 ${josa(oh, "으로", "로")} 이어 줍니다` : d.oh === y ? `오늘은 용신 ${josa(y, "이", "가")} 들어오는 날입니다` : `용신 ${josa(y, "을", "를")} 채우는 색입니다` };
+}
+
+// ---------- 택일 ----------
+// 건제십이신: 절기로 정한 월지와 일지가 같은 날이 '건', 이후 순서대로. 손 없는 날: 음력 끝자리 9·0일.
+const JIK = ["건", "제", "만", "평", "정", "집", "파", "위", "성", "수", "개", "폐"];
+// good·bad: 목적에 맞는·맞지 않는 십이신 / ss: 반가운 십신 / no: 꺼리는 십신 / love: 이성 별 / sal: 반가운 신살 / son: 손 없는 날 [맞으면, 아니면]
+const TAEKIL = {
+  date: { ic: "💕", name: "데이트·고백", both: true, good: "정성개만", bad: "파폐", ss: ["식신"], no: ["겁재"], love: true, sal: "도화살", son: [0, 0], tip: "두 사람의 이성 기운, 도화, 일지 합을 가장 크게 봅니다." },
+  wedding: { ic: "💍", name: "결혼·상견례", both: true, good: "정성개", bad: "파폐집평", ss: ["정인", "정재", "정관"], no: ["상관", "겁재"], love: true, sal: null, son: [4, 0], tip: "두 사람 모두에게 충이 없는 날을 먼저 고르고, 혼인에 쓰는 정·성·개일을 더합니다." },
+  move: { ic: "🏠", name: "이사·입주", both: false, good: "성개정만", bad: "파폐집", ss: ["정인"], no: [], love: false, sal: "역마살", son: [14, -4], tip: "손 없는 날을 가장 크게 봅니다. 이삿짐 비용은 손 없는 날과 주말에 비싸집니다." },
+  contract: { ic: "📝", name: "계약·개업", both: false, good: "성개만정", bad: "파폐집", ss: ["정재", "편재", "식신", "정관"], no: ["겁재", "상관"], love: false, sal: null, son: [2, 0], tip: "재물·문서의 십신과 성·개·만일을 봅니다. 계약 조건 확인이 날짜보다 먼저입니다." },
+  exam: { ic: "🎯", name: "면접·시험", both: false, good: "성정개수", bad: "파폐", ss: ["정관", "정인"], no: ["상관", "겁재"], love: false, sal: null, son: [0, 0], tip: "인정받는 정관, 문서·합격의 정인, 귀인일을 봅니다." },
+  trip: { ic: "✈️", name: "여행·출행", both: true, good: "건성개만", bad: "파수폐집", ss: ["식신", "편재"], no: ["편관"], love: false, sal: "역마살", son: [3, 0], tip: "움직임의 역마와 출행에 쓰는 건·성·개일을 보고, 충이 있는 날은 뺍니다." }
+};
+// who: [[사람, 남자인지], …] — 두 사람이면 개인 점수는 평균, 충은 한 사람만 걸려도 크게 뺀다
+function taekilScan(who, key, from, n) {
+  const T = TAEKIL[key], out = [];
+  for (let i = 0; i < n; i++) {
+    const dt = addDays(from, i); if (ymdOf(dt) > 21001231) break;
+    const d = getDayGZ(dt), L = Solar.fromYmdHms(dt.getFullYear(), dt.getMonth() + 1, dt.getDate(), 12, 0, 0).getLunar();
+    const mJi = JI.indexOf(L.getMonthInGanZhi()[1]), yJi = JI.indexOf(L.getYearInGanZhiByLiChun()[1]), jik = JIK[(d.ji - mJi + 12) % 12], ld = L.getDay(), why = [];
+    const add = (t, s) => { if (s) why.push({ t, s: Math.round(s) }); };
+    add(`${jik}일`, jik === "파" ? -15 : T.good.includes(jik) ? 9 : T.bad.includes(jik) ? -8 : 0); // 파일 = 월파(그 달과 충)
+    if (zaRel(JI_K[yJi], JI_K[d.ji]) === "충") add("세파(그해와 충)", -8);
+    const son = ld % 10 === 9 || ld % 10 === 0; add(son ? "손 없는 날" : "손 있는 날", son ? T.son[0] : T.son[1]);
+    for (const [p, male] of who) {
+      const nm = who.length > 1 ? `${male ? "남자" : "여자"} ` : "", w = 1 / Math.sqrt(who.length), sg = shiShen(p.dmGan, d.gan), rel = zaRel(JI_K[p.dmJi], JI_K[d.ji]), ss = shinsalOf(p.dmGan, p.dmJi, d.ji).map(x => x.name);
+      add(`${nm}일지 ${rel}`, rel === "충" ? -16 : ({ 육합: 9, 삼합: 6, 원진: -7, 형: -6, 해: -3, 파: -3 }[rel] || 0) * w);
+      if (ss.includes("천을귀인")) add(`${nm}천을귀인`, 7 * w);
+      if (T.sal && ss.includes(T.sal)) add(`${nm}${T.sal}`, 7 * w);
+      if (T.love && (male ? ["정재", "편재"] : ["정관", "편관"]).includes(sg)) add(`${nm}이성 기운(${sg})`, 7 * w);
+      else if (T.ss.includes(sg)) add(`${nm}${sg}`, 6 * w);
+      if (T.no.includes(sg)) add(`${nm}${sg}`, -5 * w);
+      if (d.oh === p.yongsin) add(`${nm}용신일`, 5 * w);
+      if (p.gongmang.includes(d.ji)) add(`${nm}공망`, -5 * w);
+    }
+    out.push({ d: dt, date: ymdOf(dt), dow: dt.getDay(), hanja: d.hanja, jik, son, clash: jik === "파" || why.some(x => x.t.endsWith("일지 충")), lm: (L.getMonth() < 0 ? "윤" : "") + Math.abs(L.getMonth()), ld, why, score: Math.max(0, Math.min(100, 50 + why.reduce((s, x) => s + x.s, 0))) });
+  }
+  return out;
 }
 
 // 세운(년건) — 그 해의 년주 간지

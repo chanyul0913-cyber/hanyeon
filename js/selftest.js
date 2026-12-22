@@ -25,7 +25,7 @@ async function selfTest() {
   // 3) 지지 관계 — 우선순위(인해는 육합이자 파 → 육합이 우선), 충·원진
   eq(zaRel("인", "해"), "육합", "관계우선순위");
   eq(zaRel("자", "오"), "충", "충");
-  eq(zaRel("자", "술"), "원진", "원진");
+  eq(zaRel("인", "유"), "원진", "원진"); eq(zaRel("사", "술"), "원진", "원진"); eq(zaRel("자", "술"), null, "자술은 원진 아님");
   eq(zaRel("신", "진"), "삼합", "삼합");
 
   // 4) 천간합
@@ -162,6 +162,16 @@ async function selfTest() {
   ok(Array.isArray(p1.gongmang) && p1.gongmang.length === 2 && p1.gongmang.every(x => x >= 0 && x < 12));
   const ys2 = yearToneSeries(p1, 2026, 13);
   ok(ys2.length === 13 && ys2.every(x2 => x2.tone >= -3 && x2.tone <= 3) && ys2[0].y === 2026 && ys2[12].y === 2038);
+
+  // 16) 시간대별 운세·택일 — 시주 간지와 건제십이신을 lunar.js와 대조
+  const JIK_Z = { 建: "건", 除: "제", 满: "만", 平: "평", 定: "정", 执: "집", 破: "파", 危: "위", 成: "성", 收: "수", 开: "개", 闭: "폐" };
+  for (const x of taekilScan([[p1, true], [p2, false]], "date", new Date(2026, 0, 1, 12), 60)) {
+    eq(x.jik, JIK_Z[Solar.fromYmd(Math.floor(x.date / 10000), Math.floor(x.date / 100) % 100, x.date % 100).getLunar().getZhiXing()], "건제 " + x.date);
+    ok(x.score >= 0 && x.score <= 100);
+  }
+  hourLuck(p1, true, new Date(2026, 11, 22, 12)).forEach((h, k) => eq(h.hanja, Solar.fromYmdHms(2026, 12, 22, k * 2, 30, 0).getLunar().getTimeInGanZhi(), "시주 " + k));
+  // 개인 하루 점수가 다시 가운데로 몰리지 않는지 — 1년에 4단계 이상 나와야 함
+  const pg = new Set(); for (let i = 0; i < 365; i++) pg.add(personDay(p1, addDays(new Date(2026, 0, 1, 12), i)).grade.k); ok(pg.size >= 4);
 
   // 분포 요약(참고용)
   const dist = { peak: 0, good: 0, normal: 0, care: 0, bad: 0 };
