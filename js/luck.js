@@ -6,7 +6,7 @@ const LUCK_L = ["", "감정 소모를 줄이고 말을 아끼세요.", "사소�
 const WHY = { 재성월: "재물 기운이 들어옴", 식신생재: "일한 만큼 돈이 따라옴", "겁재(지출)": "지출·경쟁이 늘어남", 용신월: "부족한 기운이 채워짐", "일지 충": "변동·충돌이 생기기 쉬움", "일지 육합": "주변의 도움이 있음", "일지 삼합": "주변과 힘을 합침",
   "재성(이성)월": "이성 인연의 기운이 들어옴", "관성(이성)월": "이성 인연의 기운이 들어옴", 도화월: "매력과 끌림이 살아남", 천간합: "마음이 잘 맞음" };
 // 별점이 같은 달이 이어져도 문장이 같지 않게 그 달 천간 십신의 한마디(consult.js SS_TIP)를 붙인다
-const luckLine = (verdict, tags, tip) => verdict + (tip ? " " + tip : "") + (tags.length ? ` <span style="opacity:.75">(${tags.map(t => WHY[t] || t).join(" · ")})</span>` : "");
+const luckLine = (verdict, tags, tip) => verdict + (tip ? " " + tip : "") + (tags.length ? ` <span style="opacity:.9">(${tags.map(t => WHY[t] || t).join(" · ")})</span>` : "");
 
 function renderLuck() {
   const Y = ST.fYear, p1 = ST.p1, p2 = ST.p2, now = new Date();

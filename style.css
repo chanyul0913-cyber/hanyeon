@@ -105,7 +105,13 @@ main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 8px; }
 .cal .dow.sun { color: var(--bad); } .cal .dow.sat { color: var(--su); }
 .day-cell { min-width: 0; border: 1px solid var(--line2); border-radius: 10px; padding: 6px 6px 5px; min-height: 66px; cursor: pointer; background: rgba(255,255,255,.02); position: relative; transition: transform .08s; }
 .day-cell:hover { transform: translateY(-2px); border-color: var(--line); }
-.day-cell.dim { opacity: .32; pointer-events: none; }
+.day-cell.dim { opacity: .32; pointer-events: none; } /* 날짜 없는 빈칸 전용 */
+/* 표시할 것이 없거나 필터로 끈 날 — 색만 빼고, 읽을 수 있고 눌리게 둔다(2026-12-22: 흐리게 했더니 오늘 칸도 안 보이고 안 눌렸음) */
+.day-cell.off { background: rgba(255,255,255,.02); border-color: var(--line2); box-shadow: none; }
+.day-cell.off .dc-score, .day-cell.off .dc-flow { color: var(--sub) !important; }
+.day-cell.off .star { opacity: .4; }
+.day-cell.now { outline: 2px solid var(--gold); outline-offset: -1px; }
+.d-peak:not(.off) { --sub: #cfd2da; --good: #93e0b6; --west: #ffc27a; } /* 금색 칸 위에서도 글자가 보이게 */
 .day-cell .dc-date { font-size: 12px; color: var(--sub); display: flex; justify-content: space-between; }
 .day-cell .dc-score { font-family: var(--serif); font-weight: 900; font-size: 17px; margin-top: 1px; }
 .day-cell .dc-flow { font-size: 10.5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

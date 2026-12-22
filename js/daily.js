@@ -21,11 +21,11 @@ function renderDaily() {
     const r = data[d - 1];
     const dimmed = !(show.peak && r.grade.k === "peak") && !(show.herStrong && r.flags.herStrong) && !(show.west && r.westHap) && !(show.danger && r.flags.danger) && !(show.l1 && r.lotto1.ok) && !(show.l2 && r.lotto2.ok);
     const isPeak = r.grade.k === "peak", star = (r.flags.danger ? '<span class="star">⚡</span>' : "") + (isPeak ? '<span class="star">⭐</span>' : "");
-    cells += `<div class="day-cell ${r.flags.danger ? "d-danger" : isPeak ? "d-peak" : r.flags.herStrong ? "d-good" : r.westHap ? "d-west" : r.lotto1.ok || r.lotto2.ok ? "d-lotto" : ""} ${dimmed ? "dim" : ""}" role="button" tabindex="0"
+    cells += `<div class="day-cell ${r.flags.danger ? "d-danger" : isPeak ? "d-peak" : r.flags.herStrong ? "d-good" : r.westHap ? "d-west" : r.lotto1.ok || r.lotto2.ok ? "d-lotto" : ""} ${dimmed ? "off" : ""}${r.date === todayN ? " now" : ""}" role="button" tabindex="0"
       onclick="openDayModal(${r.date})">
       ${star}<div class="dc-date"><span>${d}</span>${r.date === todayN ? '<b style="color:var(--gold2)">오늘</b>' : ""}</div>
-      <div class="dc-score" style="color:${r.flags.danger ? "#ff4a4a" : isPeak ? "#f5c842" : r.flags.herStrong ? "var(--good)" : r.westHap ? "#f39c3c" : r.lotto1.ok || r.lotto2.ok ? "#a98bf0" : "var(--ink)"}">${r.score}</div>
-      <div class="dc-flow" style="color:var(--good)">${r.flags.herStrong ? '<span class="mk">✿ </span>합궁' : "&nbsp;"}</div><div class="dc-flow" style="color:#f39c3c">${r.westHap ? '<span class="mk">✿ </span>서양합궁' : "&nbsp;"}</div>${r.lotto1.ok || r.lotto2.ok ? `<div class="dc-flow" style="color:#a98bf0">${(r.lotto1.ok && r.lotto2.ok ? "🍀 둘다로또" : lottoName(r.lotto1.ok ? ST.p1 : ST.p2)).replace("🍀 ", '<span class="mk">🍀 </span>')}</div>` : ""}
+      <div class="dc-score" style="color:${r.flags.danger ? "#ff8080" : isPeak ? "#f5c842" : r.flags.herStrong ? "var(--good)" : r.westHap ? "#f39c3c" : r.lotto1.ok || r.lotto2.ok ? "#a98bf0" : "var(--ink)"}">${r.score}</div>
+      <div class="dc-flow" style="color:var(--good)">${r.flags.herStrong ? '<span class="mk">✿ </span>합궁' : "&nbsp;"}</div><div class="dc-flow" style="color:var(--west,#f39c3c)">${r.westHap ? '<span class="mk">✿ </span>서양합궁' : "&nbsp;"}</div>${r.lotto1.ok || r.lotto2.ok ? `<div class="dc-flow" style="color:#a98bf0">${(r.lotto1.ok && r.lotto2.ok ? "🍀 둘다로또" : lottoName(r.lotto1.ok ? ST.p1 : ST.p2)).replace("🍀 ", '<span class="mk">🍀 </span>')}</div>` : ""}
       <div class="dc-day">${r.dayGZ.hanja}</div></div>`;
   }
   const tail = (7 - (lead + daysIn) % 7) % 7;
