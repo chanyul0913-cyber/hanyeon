@@ -10,6 +10,7 @@ const CONSULT_MENU = [
   ["mind", "🧠", "심리운세", "내 마음과 감정의 흐름을 알려드립니다"],
   ["love", "💗", "애정운세", "나의 사랑과 이성운을 알려드립니다"],
   ["romance", "💞", "연애운세", "우리 사랑의 오늘 상태를 알려드립니다"],
+  ["meet", "💑", "만남 준비", "만나기 좋은 시간, 입을 색, 대화 주제와 장소를 알려드립니다"],
   ["breakup", "💔", "이별·재회 상담", "헤어진 관계의 마음과 재회 시기를 봅니다"],
   ["newlove", "🌸", "새 인연 시기", "좋은 이성 인연이 열리는 시기를 계산합니다"],
   ["tarot", "🃏", "타로운세", "타로 카드를 이용한 나의 오늘 운세"],
@@ -140,6 +141,7 @@ function buildConsult(key, p, isMale, t, pd, only) {
   const sumOf = () => rows.reduce((a, x) => a + x.s, 0), lvOf = s => s >= MONTH_TOPIC[key].hi ? "hi" : s <= MONTH_TOPIC[key].lo ? "lo" : "mid";
   const headOf = s => ({ date: pd.date, score: (s > 0 ? "+" : "") + s, grade: { label: { hi: "좋음", mid: "보통", lo: "조심" }[lvOf(s)] } });
   if (key === "hours") return hoursHTML(p, isMale, t);
+  if (key === "meet") return meetHTML(p, isMale, t);
   if (key === "pick") return pickHTML(p, isMale, t);
 
   if (key === "all") {

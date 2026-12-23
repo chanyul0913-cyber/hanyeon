@@ -216,7 +216,7 @@ main { max-width: 1060px; margin: 0 auto; padding: 18px 16px 8px; }
 .hr-s { text-align: right; font-size: 13.5px; }
 .hr-x { grid-column: 2 / 4; }
 .lucky { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; font-size: 13px; margin: 8px 0 6px; }
-.lucky i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.lucky i { display: inline-block; border: 1px solid var(--sub); width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
 
 /* ---------- 엽전점(주역 괘) ---------- */
 .daily-head[hidden] { display: none; }

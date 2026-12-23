@@ -226,6 +226,17 @@ async function selfTest() {
     }
     eq(seen.size, 60, "타고난 성격이 사람마다 다름");
   }
+  { // 오늘의 행운 — 용신이 같은 두 사람도 시간 말고 전부 같게 나오면 안 된다
+    let n = 0, same = 0; const pick = L => [L.color, L.color2, L.nums, L.dir, L.food, L.ddi].join("|");
+    for (let i = 0; i < 300; i++) {
+      const q = k => calcPerson({ name: "x", y: 1960 + (i * k) % 45, m: 1 + (i * k) % 12, d: 1 + (i * k * 3) % 28, cal: "solar", leap: false, h: "10", mi: 0 }), a = q(7), b = q(11), t = addDays(new Date(2026, 11, 1, 12), i);
+      const A = luckyOf(a, true, t), B = luckyOf(b, false, t);
+      eq(/undefined|NaN/.test(JSON.stringify([A, B])) || A.ddi.length !== 3 || A.oh === A.oh2, false, "행운 요소 값 " + i);
+      if (a.yongsin === b.yongsin && a.dmHanja !== b.dmHanja) { n++; if (pick(A) === pick(B)) same++; if (a.dmOh !== b.dmOh) eq(A.color === B.color, false, "일간 오행이 다른 두 사람의 바탕색 " + i); }
+    }
+    ok(n > 20); eq(same, 0, "용신이 같은 두 사람의 행운이 모두 같음");
+  }
+  if (typeof MEET !== "undefined") for (let g = 0; g < 10; g++) { const k = shiShen(0, g); eq([MEET[k]?.length, !!MEET_ME[k]].join(), "4,true", "만남 준비 문장 " + k); }
   if (typeof scoreRow === "function") eq([0, 3, -3].map(s => (scoreRow({ t: "가", s, x: "나" }).match(/>([+-]?\d+)</) || [])[1] || "").join(), ",+3,-3", "0점 줄은 숫자 없음");
   if (typeof asYear === "function") { // 년 운세·새해 카드에 하루용 표현이 남지 않게
     [...Object.values(SS_DAY).map(x => x[2]), ...Object.values(REL_DAY)].forEach(s => eq(/오늘|하루|그날|이날|날[ .이에의을은]/.test(asYear(s)), false, "년 운세 문장: " + s));

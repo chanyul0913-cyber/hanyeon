@@ -425,22 +425,34 @@ function hourLuck(p, isMale, date) {
 // 두 사람 시간 점수 평균 — 깨어 있는 시간만, 높은 순
 function coupleHours(p1, p2, date) {
   const a = hourLuck(p1, true, date), b = hourLuck(p2, false, date);
-  return a.map((h, i) => ({ range: h.range, awake: h.awake, score: (h.score + b[i].score) / 2 })).filter(h => h.awake).sort((x, y) => y.score - x.score);
+  return a.map((h, i) => ({ ji: h.ji, range: h.range, awake: h.awake, score: (h.score + b[i].score) / 2 })).filter(h => h.awake).sort((x, y) => y.score - x.score);
 }
 
-// ---------- 행운 요소 (용신 오행 + 그날 간지) ----------
-// 숫자는 하도수(수1·6 화2·7 목3·8 금4·9 토5·10), 색·방향은 오방색·오방위
+// ---------- 행운 요소 (용신 오행 + 내 사주와 그날 간지의 관계) ----------
+// 용신만 쓰면 용신이 같은 커플은 전부 같게 나온다(2026-12-23 실제 버그 — 가상 커플의 28%). 바탕색만 용신에서, 나머지는 내 사주 글자와 그날 글자를 함께 본다.
+// 숫자는 하도수(수1·6 화2·7 목3·8 금4·9 토5·10), 색은 오방색의 색조, 음식은 오행의 맛(목 신맛·화 쓴맛·토 단맛·금 매운맛·수 짠맛) — 둘 다 그날이 나에게 [비겁, 식상, 재성, 관성, 인성]인 순서
 const OH_LUCK = {
-  목: { color: "초록·연두", nums: [3, 8], dir: "동쪽", food: "푸른 채소" }, 화: { color: "빨강·분홍", nums: [2, 7], dir: "남쪽", food: "구이·커피" },
-  토: { color: "노랑·베이지", nums: [5, 10], dir: "집 가까운 곳", food: "밥·고구마" }, 금: { color: "흰색·은색", nums: [4, 9], dir: "서쪽", food: "무·매콤한 음식" },
-  수: { color: "검정·남색", nums: [1, 6], dir: "북쪽", food: "국물·해산물" } };
+  목: { colors: [["초록", "#3f9d5a"], ["연두", "#a5cf5b"], ["청록", "#2a9d8f"], ["올리브", "#7d8a3a"], ["민트", "#9adbc0"]], nums: [3, 8], foods: ["나물 비빔밥", "귤·오렌지", "쌈 채소", "매실차", "샐러드"] }, 화: { colors: [["빨강", "#d8433b"], ["분홍", "#f09ab5"], ["주황", "#ee8434"], ["자주", "#a23b72"], ["산호색", "#f47c6c"]], nums: [2, 7], foods: ["숯불구이", "커피", "토마토 요리", "녹차", "따뜻한 팥죽"] },
+  토: { colors: [["노랑", "#f0cb45"], ["베이지", "#dcc7a1"], ["갈색", "#8f6240"], ["황토색", "#c08a3e"], ["겨자색", "#cfa72e"]], nums: [5, 10], foods: ["된장찌개", "꿀차", "고구마", "단호박", "감자 요리"] }, 금: { colors: [["흰색", "#ffffff"], ["은색", "#b9c0c8"], ["연회색", "#d5d8dc"], ["아이보리", "#f6f0dc"], ["진주색", "#e9e4ea"]], nums: [4, 9], foods: ["닭 요리", "매콤한 떡볶이", "무국", "배·도라지차", "두부 요리"] },
+  수: { colors: [["검정", "#17181c"], ["남색", "#25356b"], ["진회색", "#4a4e57"], ["짙은 파랑", "#1f4f8f"], ["청회색", "#5f7689"]], nums: [1, 6], foods: ["해물탕", "조개 요리", "생선구이", "미역국", "검은콩 두유"] } };
 const DDI = ["쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지"];
+const JI_DIR = ["북쪽", "북동쪽", "북동쪽", "동쪽", "남동쪽", "남동쪽", "남쪽", "남서쪽", "남서쪽", "서쪽", "북서쪽", "북서쪽"]; // 12지 방위
+const DDI_REL = { 육합: 3, 삼합: 2, 충: -4, 원진: -2, 형: -2, 해: -1, 파: -1 };
 function luckyOf(p, isMale, date) {
   const d = getDayGZ(date), y = p.yongsin, clash = OH_KEUK[d.oh] === y; // 그날 기운이 용신을 극하면 사이를 이어 주는 오행(통관)을 쓴다
-  const oh = clash ? OH_GEN[d.oh] : y, h = hourLuck(p, isMale, date).filter(x => x.awake).reduce((a, b) => b.score > a.score ? b : a);
-  return { oh, ...OH_LUCK[oh], avoid: OH_LUCK[ohKeukMe(oh)].color, hour: h.range,
-    ddi: DDI.filter((_, i) => ["육합", "삼합"].includes(zaRel(JI_K[d.ji], JI_K[i]))),
-    why: clash ? `오늘의 ${d.oh} 기운이 용신 ${josa(y, "을", "를")} 눌러 ${josa(oh, "으로", "로")} 이어 줍니다` : d.oh === y ? `오늘은 용신 ${josa(y, "이", "가")} 들어오는 날입니다` : `용신 ${josa(y, "을", "를")} 채우는 색입니다` };
+  const oh = clash ? OH_GEN[d.oh] : y, no = ohKeukMe(oh), h = hourLuck(p, isMale, date).filter(x => x.awake).reduce((a, b) => b.score > a.score ? b : a);
+  // 포인트 색 — 바탕색과 피할 색을 뺀 셋 중 내 사주에 모자란 오행. 그날 땅의 기운이 채워 주는 쪽을 조금 더 친다
+  const need = o => -p.cnt[o] + (d.jiOh === o ? 1.5 : OH_GEN[d.jiOh] === o ? 1 : 0), oh2 = OHS.filter(o => o !== oh && o !== no).reduce((a, b) => need(b) > need(a) ? b : a);
+  const yy = (p.dmGan + d.gan) % 2, k = (OHS.indexOf(d.oh) - OHS.indexOf(p.dmOh) + 5) % 5; // OHS는 상생 순서라 차이가 곧 십신 갈래
+  // 귀인 띠 — 내 일지·년지와 맞고 그날과도 맞는 띠. 내 일지나 그날과 충인 띠는 뺀다
+  const rel = (a, i) => zaRel(JI_K[a], JI_K[i]), ddi = DDI.map((n, i) => ({ n, i, s: 1.5 * (DDI_REL[rel(p.dmJi, i)] || 0) + (DDI_REL[rel(d.ji, i)] || 0) + (DDI_REL[rel(p.pillars[0].ji, i)] || 0) / 2 + (CHEONEUL[p.dmGan].includes(JI_K[i]) ? 3 : 0) }))
+    .filter(x => rel(p.dmJi, x.i) !== "충" && rel(d.ji, x.i) !== "충").sort((a, b) => b.s - a.s || a.i - b.i).slice(0, 3);
+  return { oh, oh2, color: OH_LUCK[oh].colors[k][0], css: OH_LUCK[oh].colors[k][1], color2: OH_LUCK[oh2].colors[k][0], css2: OH_LUCK[oh2].colors[k][1],
+    nums: [...new Set([OH_LUCK[oh].nums[yy], OH_LUCK[oh2].nums[yy], ddi[0].i + 1])], // 셋째 숫자는 첫 귀인 띠의 차례(쥐 1 … 돼지 12)
+    dir: JI_DIR[ddi[0].i], food: OH_LUCK[oh].foods[k],
+    avoid: OH_LUCK[no].colors.slice(0, 2).map(c => c[0]).join("·"), hour: h.range, ddi: ddi.map(x => x.n),
+    why: (clash ? `오늘의 ${d.oh} 기운이 용신 ${josa(y, "을", "를")} 눌러 ${josa(oh, "으로", "로")} 이어 줍니다` : d.oh === y ? `오늘은 용신 ${josa(y, "이", "가")} 들어오는 날입니다` : `바탕색은 용신 ${josa(y, "을", "를")} 채웁니다`)
+      + `. 포인트 색은 ${["사주에 없는", "하나뿐인"][p.cnt[oh2]] || "더 있으면 좋은"} ${josa(oh2, "을", "를")} 더합니다` };
 }
 
 // ---------- 택일 ----------
